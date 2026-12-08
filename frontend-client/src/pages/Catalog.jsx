@@ -5,6 +5,8 @@ import {
   getCurrentLocation,
   watchLocation,
   stopWatching,
+  distanceKm,
+  MAX_DISTANCE_KM,
 } from "../services/location";
 import Header from "../components/Header";
 import FilterPills from "../components/FilterPills";
@@ -103,6 +105,24 @@ export default function Catalog() {
       clearInterval(timer);
     };
   }, []);
+  // Distance from the client to each restaurant, in km.
+  // A restaurant without saved coordinates has no distance: it is shown,
+  // because its distance cannot be measured yet.
+  const withDistance = useMemo(() => {
+    return restaurants.map((r) => {
+      const hasCoords = r.latitude != null && r.longitude != null;
+      const distance =
+        location && hasCoords
+          ? distanceKm(
+              location.lat,
+              location.lon,
+              Number(r.latitude),
+              Number(r.longitude),
+            )
+          : null;
+      return { ...r, distance };
+    });
+  }, [restaurants, location]);
 
   const categories = useMemo(() => {
     const list = [...new Set(restaurants.map((r) => r.category))];
@@ -111,7 +131,7 @@ export default function Catalog() {
 
   const filtered = useMemo(() => {
     const text = search.toLowerCase();
-    return restaurants.filter((restaurant) => {
+    return withDistance.filter((restaurant) => {
       const haystack = [
         restaurant.name,
         restaurant.category,
@@ -127,9 +147,21 @@ export default function Catalog() {
       // A closed store is hidden from clients. When its owner opens it,
       // the next refetch shows its card again.
       if (!restaurant.is_open) return false;
+      if (restaurant.distance !== null && restaurant.distance > MAX_DISTANCE_KM)
+        return false;
       return true;
     });
-  }, [restaurants, search, category]);
+  }, [withDistance, search, category]);
+
+  // Closest first. Restaurants without a distance (no saved coordinates
+  // or no client location yet) go last.
+  const sorted = useMemo(() => {
+    return [...filtered].sort((a, b) => {
+      if (a.distance === null) return 1;
+      if (b.distance === null) return -1;
+      return a.distance - b.distance;
+    });
+  }, [filtered]);
 
   if (loading) return <p>Cargando restaurantes...</p>;
   if (error) return <p>Error: {error}</p>;
@@ -159,21 +191,22 @@ export default function Catalog() {
             </p>
           </div>
           <span className="count">
-            {filtered.length} de {restaurants.length} negocios
+            {sorted.length} de {restaurants.length} negocios
           </span>
         </div>
 
         <div className="grid">
-          {filtered.map((restaurant) => (
+          {sorted.map((restaurant) => (
             <RestaurantCard
               key={restaurant.id}
               restaurant={restaurant}
+              distance={restaurant.distance}
               onClick={() => setSelected(restaurant)}
             />
           ))}
         </div>
 
-        {filtered.length === 0 && (
+        {sorted.length === 0 && (
           <div className="empty">
             <h3>Nada con ese antojo por aquí</h3>
             <p>No encontramos negocios con esa búsqueda o filtro.</p>

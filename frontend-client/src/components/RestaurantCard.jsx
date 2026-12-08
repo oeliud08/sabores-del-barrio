@@ -2,7 +2,7 @@ import "./RestaurantCard.css";
 
 // RestaurantCard component: one restaurant in the grid.
 // Props: restaurant, onClick (opens the detail view).
-export default function RestaurantCard({ restaurant, onClick }) {
+export default function RestaurantCard({ restaurant, onClick, distance }) {
   const prices = restaurant.menu_items.map((item) => Number(item.price));
   const minPrice = prices.length ? Math.min(...prices) : null;
   const maxPrice = prices.length ? Math.max(...prices) : null;
@@ -44,6 +44,14 @@ export default function RestaurantCard({ restaurant, onClick }) {
           {restaurant.is_open ? "Abierto ahora" : "Cerrado"}
         </p>
         <p className="card-desc">{restaurant.description}</p>
+        {distance !== null && distance !== undefined && (
+          <p className="card-distance">
+            <i className="bi bi-geo-alt-fill"></i> a{" "}
+            {distance < 1
+              ? `${Math.round(distance * 1000)} m`
+              : `${distance.toFixed(1)} km`}
+          </p>
+        )}
         <div className="card-tags">
           <span className="tag">{restaurant.delivery_info}</span>
           <span className="tag">{restaurant.payment_methods}</span>
