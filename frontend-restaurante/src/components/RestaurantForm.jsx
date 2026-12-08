@@ -155,19 +155,10 @@ export default function RestaurantForm({
   // saved photos yet but photos were uploaded before creating it (key
   // 'new'), move them to the store's key instead of showing the samples.
   useEffect(() => {
-    if (!restaurant?.id) return;
-    const savedForStore = localStorage.getItem(
-      `sabores_photos_${restaurant.id}`,
-    );
-    if (!savedForStore) {
-      const uploadedBefore = loadPhotos("new");
-      const hasRealUpload = uploadedBefore.some(
-        (p) => !SAMPLE_PHOTOS.includes(p),
-      );
-      if (hasRealUpload) savePhotos(restaurant.id, uploadedBefore);
-    }
-    setPhotos(loadPhotos(restaurant.id));
-    setCover(0);
+    if (!restaurant) return;
+    setForm({ ...EMPTY, ...restaurant });
+    setSelectedDays(parseDays(restaurant.days));
+    setSelectedPayments(parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS));
   }, [restaurant?.id]);
 
   function set(field, value) {
