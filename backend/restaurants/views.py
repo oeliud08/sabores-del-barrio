@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from .models import Restaurant, MenuItem
 from .serializers import RestaurantSerializer, MenuItemSerializer
 from django.http import Http404
+import math
 
 # Public list: any client can see all restaurants.
 # No login required. Used by the client catalog page.
@@ -53,11 +54,30 @@ class MyRestaurantView(generics.RetrieveUpdateAPIView):
     # while the store is open. Location can only change when closed.
     def update(self, request, *args, **kwargs):
         restaurant = self.get_object()
-        if restaurant.is_open and ('latitude' in request.data or 'longitude' in request.data):
-            return Response(
-                {'error': 'La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        # Block only a REAL location change while the store is open.
+        # Sending the same coordinates back is not a change: the dashboard
+        # toggle and the edit form both send the full restaurant, and that
+        # used to fail with 400 every time the owner tried to close.
+        if restaurant.is_open:
+            new_lat = request.data.get('latitude')
+            new_lon = request.data.get('longitude')
+            if new_lat not in (None, '') and new_lon not in (None, ''):
+            # Haversine distance in km between the saved location
+            # and the new one. Tolerance is 1 km: GPS jitter of a
+            # few metres must not count as moving the store.
+                old_lat = float(restaurant.latitude or 0)
+                old_lon = float(restaurant.longitude or 0)
+                lat1, lon1 = math.radians(old_lat), math.radians(old_lon)
+                lat2, lon2 = math.radians(float(new_lat)), math.radians(float(new_lon))
+                dlat = lat2 - lat1
+                dlon = lon2 - lon1
+                a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+                distance_km = 2 * 6371 * math.asin(math.sqrt(a))
+                if distance_km > 1:
+                    return Response(
+                        {'error': 'La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.'},
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
         return super().update(request, *args, **kwargs)
 
 
