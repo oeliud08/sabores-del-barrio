@@ -76,17 +76,6 @@ export async function getMyRestaurant() {
   return handleResponse(res);
 }
 
-// Open/close only: PATCH sends just is_open, never the location,
-// so the toggle can never trip the location lock.
-export async function setMyRestaurantOpen(isOpen) {
-  const res = await fetch(`${API_URL}/restaurants/my/`, {
-    method: 'PATCH',
-    headers: authHeaders(),
-    body: JSON.stringify({ is_open: isOpen }),
-  });
-  return handleResponse(res);
-}
-
 export async function updateMyRestaurant(data) {
   const res = await fetch(`${API_URL}/restaurants/my/`, {
     method: 'PUT',

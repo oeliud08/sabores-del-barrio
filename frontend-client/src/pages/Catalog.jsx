@@ -19,6 +19,7 @@ export default function Catalog() {
   const [error, setError] = useState(null)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('Todos')
+  const [onlyOpen, setOnlyOpen] = useState(false)
   // Selected restaurant for the detail view. Null means closed.
   const [selected, setSelected] = useState(null)
 
@@ -73,38 +74,22 @@ export default function Catalog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Load the catalog, then refetch every 30 seconds, so a card appears
-  // in the client page soon after its owner opens the store.
   useEffect(() => {
-    let alive = true
-    const load = () => {
-      getRestaurants()
-        .then((data) => {
-          if (!alive) return
-          setRestaurants(data)
-          setLoading(false)
-        })
-        .catch((err) => {
-          if (!alive) return
-          setError(err.message)
-          setLoading(false)
-        })
-    }
-    load()
-    const timer = setInterval(load, 30000)
-    return () => {
-      alive = false
-      clearInterval(timer)
-    }
+    getRestaurants()
+      .then((data) => {
+        setRestaurants(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        setError(err.message)
+        setLoading(false)
+      })
   }, [])
 
-  // Categories and counts count only open restaurants: closed ones are hidden.
-  const openRestaurants = useMemo(() => restaurants.filter((r) => r.is_open), [restaurants])
-
   const categories = useMemo(() => {
-    const list = [...new Set(openRestaurants.map((r) => r.category))]
+    const list = [...new Set(restaurants.map((r) => r.category))]
     return ['Todos', ...list]
-  }, [openRestaurants])
+  }, [restaurants])
 
   const filtered = useMemo(() => {
     const text = search.toLowerCase()
@@ -121,12 +106,10 @@ export default function Catalog() {
       if (category !== 'Todos' && restaurant.category !== category) {
         return false
       }
-      // A closed store is hidden from clients. When its owner opens it,
-      // the next refetch shows its card again.
-      if (!restaurant.is_open) return false
+      if (onlyOpen && !restaurant.is_open) return false
       return true
     })
-  }, [restaurants, search, category])
+  }, [restaurants, search, category, onlyOpen])
 
   if (loading) return <p>Cargando restaurantes...</p>
   if (error) return <p>Error: {error}</p>
@@ -134,7 +117,7 @@ export default function Catalog() {
   return (
     <div>
       <Header
-        count={openRestaurants.length}
+        count={restaurants.length}
         search={search}
         onSearchChange={setSearch}
         locationLabel={locationLabel}
@@ -145,6 +128,8 @@ export default function Catalog() {
         categories={categories}
         category={category}
         onCategoryChange={setCategory}
+        onlyOpen={onlyOpen}
+        onOnlyOpenChange={setOnlyOpen}
       />
       <main className="wrap">
         <div className="section-head">
@@ -153,7 +138,7 @@ export default function Catalog() {
             <p>Toca cualquier tarjeta para ver su menú completo o envía WhatsApp directo.</p>
           </div>
           <span className="count">
-            {filtered.length} de {openRestaurants.length} negocios abiertos
+            {filtered.length} de {restaurants.length} negocios
           </span>
         </div>
 
@@ -162,15 +147,15 @@ export default function Catalog() {
             <RestaurantCard
               key={restaurant.id}
               restaurant={restaurant}
-              onClick={() => restaurant.is_open && setSelected(restaurant)}
+              onClick={() => setSelected(restaurant)}
             />
           ))}
         </div>
 
         {filtered.length === 0 && (
           <div className="empty">
-            <h3>{openRestaurants.length === 0 ? 'Todos los negocios están cerrados por ahora' : 'Nada con ese antojo por aquí'}</h3>
-            <p>{openRestaurants.length === 0 ? 'Vuelve más tarde: las tarjetas aparecen en cuanto cada negocio abre.' : 'No encontramos negocios abiertos con esa búsqueda o filtro.'}</p>
+            <h3>Nada con ese antojo por aquí</h3>
+            <p>No encontramos negocios con esa búsqueda o filtro.</p>
           </div>
         )}
       </main>
