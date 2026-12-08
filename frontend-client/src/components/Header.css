@@ -1,0 +1,88 @@
+/* Header styles: dark green hero, brand and join button. */
+.hero {
+  background: var(--brand-deep);
+  color: #fff;
+  padding: 22px 0 30px;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.brand-mark {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 4.5vw, 2.15rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.brand-meta {
+  margin: 3px 0 0;
+  color: #cfe8d8;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.locales-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 9px 16px;
+}
+.btn-join {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: #fff;
+  color: var(--brand-deep);
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.hero-tag {
+  margin: 18px 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #eafaf0;
+}
+.hero-tag .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7be495;
+  display: inline-block;
+  margin-right: 9px;
+}
+
+/* Theme toggle: same pill style as the locales count. */
+.btn-theme {
+  min-height: 44px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
+  padding: 9px 16px; background: rgba(255,255,255,.14); color: #fff; font-weight: 800;
+}

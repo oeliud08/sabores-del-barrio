@@ -1,0 +1,12 @@
+/* Catalog page styles: section head, responsive grid and empty state. */
+.section-head { padding: 30px 0 6px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.section-head h2 { margin: 0; font-size: clamp(1.35rem, 3.4vw, 1.8rem); font-weight: 900; }
+.section-head p { margin: 4px 0 0; color: var(--ink-2); font-weight: 600; max-width: 560px; }
+.count { margin-left: auto; color: var(--ink-3); font-weight: 800; white-space: nowrap; padding-bottom: 4px; }
+.grid { display: grid; gap: 22px; padding: 16px 0 40px; grid-template-columns: 1fr; }
+.empty { text-align: center; padding: 56px 20px 70px; }
+.empty h3 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 900; }
+.empty p { margin: 0 auto 20px; color: var(--ink-2); font-weight: 600; max-width: 420px; }
+
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }

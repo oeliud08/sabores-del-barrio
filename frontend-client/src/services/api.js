@@ -1,0 +1,26 @@
+// Base URL of the Django API.
+// In development, Django runs on port 8000.
+const API_URL = 'http://127.0.0.1:8000/api';
+
+
+// Function: gets the list of all restaurants from the API.
+// Used by the client catalog page.
+// Returns a list of restaurants, each one with its menu_items.
+export async function getRestaurants() {
+  const response = await fetch(`${API_URL}/restaurants/`);
+  if (!response.ok) {
+    throw new Error('No se pudo cargar la lista de restaurantes');
+  }
+  return response.json();
+}
+
+
+// Function: gets one restaurant by id, with its full menu.
+// Used when the client clicks a card to see the detail.
+export async function getRestaurant(id) {
+  const response = await fetch(`${API_URL}/restaurants/${id}/`);
+  if (!response.ok) {
+    throw new Error('No se pudo cargar el restaurante');
+  }
+  return response.json();
+}

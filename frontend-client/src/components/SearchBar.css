@@ -1,0 +1,11 @@
+/* SearchBar styles: white rounded bar inside the green hero. */
+.searchbar {
+  margin-top: 16px; display: flex; align-items: center; gap: 10px;
+  background: var(--surface); border-radius: 16px; padding: 6px 8px 6px 18px;
+  box-shadow: 0 10px 26px -10px rgba(0,0,0,.35);
+}
+.searchbar input {
+  flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
+  font-size: 1.05rem; font-weight: 600; color: var(--ink); min-height: 44px;
+}
+.searchbar input::placeholder { color: var(--ink-3); font-weight: 600; }

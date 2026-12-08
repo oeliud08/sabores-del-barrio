@@ -1,0 +1,90 @@
+/* Global styles: design tokens, light and dark mode. */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f6f3ee;
+  --surface: #ffffff;
+  --ink: #262019;
+  --ink-2: #5d564c;
+  --ink-3: #8a8175;
+  --line: #e9e2d8;
+  --brand: #17663a;
+  --brand-deep: #0f4d2a;
+  --accent: #d9480f;
+  --accent-soft: #fdf0e9;
+  --wa: #1faa55;
+  --wa-deep: #178a44;
+  --open-bg: #e5f6ec;
+  --open-ink: #12703a;
+  --closed-bg: #f3efe9;
+  --closed-ink: #7a7264;
+  --chip-bg: #ffffff;
+  --chip-line: #ddd5c8;
+  --shadow: 0 1px 2px rgba(38, 32, 25, 0.05), 0 10px 30px -12px rgba(38, 32, 25, 0.18);
+  --radius: 18px;
+  color-scheme: light;
+}
+
+/* Dark mode: same variables, dark values. */
+/* Applied by the toggle (data-theme) or by the system setting. */
+[data-theme="dark"] {
+  --bg: #171410;
+  --bg-soft: #1e1a15;
+  --surface: #221e19;
+  --ink: #f3ede3;
+  --ink-2: #c9c0b2;
+  --ink-3: #9a9081;
+  --line: #38322a;
+  --brand: #1d7a45;
+  --brand-deep: #0c3a20;
+  --accent: #f0763a;
+  --accent-soft: #33231b;
+  --open-bg: #14301f;
+  --open-ink: #6fd598;
+  --closed-bg: #2a251e;
+  --closed-ink: #a79c8b;
+  --chip-bg: #221e19;
+  --chip-line: #453d31;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171410;
+    --bg-soft: #1e1a15;
+    --surface: #221e19;
+    --ink: #f3ede3;
+    --ink-2: #c9c0b2;
+    --ink-3: #9a9081;
+    --line: #38322a;
+    --brand: #1d7a45;
+    --brand-deep: #0c3a20;
+    --accent: #f0763a;
+    --accent-soft: #33231b;
+    --open-bg: #14301f;
+    --open-ink: #6fd598;
+    --closed-bg: #2a251e;
+    --closed-ink: #a79c8b;
+    --chip-bg: #221e19;
+    --chip-line: #453d31;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Nunito", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }

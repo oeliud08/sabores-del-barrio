@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react'
+import SearchBar from './SearchBar'
+import './Header.css'
+
+// Header component: green hero with brand, count, join link, theme toggle and search.
+// Props: count (number of restaurants), search, onSearchChange.
+export default function Header({ count, search, onSearchChange }) {
+  // Theme state: 'light', 'dark', or null (follow the system).
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme'))
+
+  useEffect(() => {
+    if (theme) {
+      document.documentElement.setAttribute('data-theme', theme)
+      localStorage.setItem('theme', theme)
+    } else {
+      document.documentElement.removeAttribute('data-theme')
+      localStorage.removeItem('theme')
+    }
+  }, [theme])
+
+  return (
+    <header className="hero">
+      <div className="wrap">
+        <div className="hero-top">
+          <div className="brand">
+            <div className="brand-mark">🍴</div>
+            <div>
+              <h1>Sabores del Barrio</h1>
+              <p className="brand-meta">
+                Col. San José y Privadas · Pedidos por WhatsApp
+              </p>
+            </div>
+          </div>
+          <div className="hero-actions">
+            <span className="locales-pill">
+              <strong>{count}</strong> locales
+            </span>
+            <a className="btn-join" href="../sabores-del-barrio-restaurantes/">
+              Sumar mi negocio
+            </a>
+            <button
+              type="button"
+              className="btn-theme"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label="Cambiar entre modo claro y oscuro"
+            >
+              {theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro'}
+            </button>
+          </div>
+        </div>
+        <p className="hero-tag">
+          <span className="dot" />
+          Pedidos directos sin comisiones · Apoya el comercio local
+        </p>
+        <SearchBar value={search} onChange={onSearchChange} />
+      </div>
+    </header>
+  )
+}
