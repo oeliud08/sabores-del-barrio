@@ -3,8 +3,8 @@ import SearchBar from "./SearchBar";
 import "./Header.css";
 
 // Header component: green hero with brand, count, join link, theme toggle and search.
-// Props: count (number of restaurants), search, onSearchChange.
-export default function Header({ count, search, onSearchChange }) {
+// Props: count, search, onSearchChange, locationLabel, isLocated, onRequestLocation.
+export default function Header({ count, search, onSearchChange, locationLabel, isLocated, onRequestLocation }) {
   // Theme state: 'light', 'dark', or null (follow the system).
   const [theme, setTheme] = useState(() => localStorage.getItem("theme"));
 
@@ -29,7 +29,12 @@ export default function Header({ count, search, onSearchChange }) {
             <div>
               <h1>Sabores del Barrio</h1>
               <p className="brand-meta">
-                Col. San José y Privadas · Pedidos por WhatsApp
+                <button type="button" className="brand-location" onClick={onRequestLocation}>
+                  <i className="bi bi-geo-alt-fill"></i>
+                  {isLocated && <span className="live-dot" />}
+                  {locationLabel}
+                </button>
+                {' · Pedidos por WhatsApp'}
               </p>
             </div>
           </div>

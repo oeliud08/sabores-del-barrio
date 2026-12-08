@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getRestaurants } from '../services/api'
+import { getPermissionState, getCurrentLocation, watchLocation, stopWatching } from '../services/location'
 import Header from '../components/Header'
 import FilterPills from '../components/FilterPills'
 import RestaurantCard from '../components/RestaurantCard'
 import RestaurantDetail from '../components/RestaurantDetail'
+import LocationModal from '../components/LocationModal'
 import './Catalog.css'
 
 
 // Catalog page: loads restaurants and composes the components.
 // It owns the state. The components only show what they receive.
 // SearchBar is rendered only inside Header, never here.
+// Location is also owned here: label shown in Header, modal shown on load.
 export default function Catalog() {
   const [restaurants, setRestaurants] = useState([])
   const [loading, setLoading] = useState(true)
@@ -19,6 +22,57 @@ export default function Catalog() {
   const [onlyOpen, setOnlyOpen] = useState(false)
   // Selected restaurant for the detail view. Null means closed.
   const [selected, setSelected] = useState(null)
+
+  // Real-time location state. Default label is the home zone until detected.
+  const [locationLabel, setLocationLabel] = useState('Col. San José y Privadas')
+  const [location, setLocation] = useState(null)
+  const [showLocationModal, setShowLocationModal] = useState(false)
+  const [locationDenied, setLocationDenied] = useState(false)
+  const watchIdRef = useRef(null)
+
+  // Start real-time tracking and keep the label updated on every move.
+  const startWatching = () => {
+    if (watchIdRef.current != null) return
+    watchIdRef.current = watchLocation((pos) => {
+      setLocation({ lat: pos.lat, lon: pos.lon })
+      setLocationLabel(pos.label)
+    })
+  }
+
+  // "Permitir ubicación" in the modal: this click triggers the browser prompt.
+  const handleAllowLocation = async () => {
+    setShowLocationModal(false)
+    try {
+      const pos = await getCurrentLocation()
+      setLocation({ lat: pos.lat, lon: pos.lon })
+      setLocationLabel(pos.label)
+      setLocationDenied(false)
+      startWatching()
+    } catch (err) {
+      // err.code 1 = user denied the browser prompt.
+      if (err.code === 1) {
+        setLocationDenied(true)
+        setShowLocationModal(true)
+      }
+    }
+  }
+
+  // On load: if we already have permission, track silently.
+  // If not, show our modal explaining why we need it.
+  useEffect(() => {
+    getPermissionState().then((state) => {
+      if (state === 'granted') {
+        startWatching()
+      } else if (state === 'denied') {
+        setLocationDenied(true)
+        setShowLocationModal(true)
+      } else {
+        setShowLocationModal(true)
+      }
+    })
+    return () => stopWatching(watchIdRef.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     getRestaurants()
@@ -66,6 +120,9 @@ export default function Catalog() {
         count={restaurants.length}
         search={search}
         onSearchChange={setSearch}
+        locationLabel={locationLabel}
+        isLocated={location !== null}
+        onRequestLocation={() => setShowLocationModal(true)}
       />
       <FilterPills
         categories={categories}
@@ -106,6 +163,13 @@ export default function Catalog() {
       <RestaurantDetail
         restaurant={selected}
         onClose={() => setSelected(null)}
+      />
+
+      <LocationModal
+        open={showLocationModal}
+        denied={locationDenied}
+        onAllow={handleAllowLocation}
+        onClose={() => setShowLocationModal(false)}
       />
     </div>
   )

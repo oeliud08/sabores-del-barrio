@@ -1,3 +1,98 @@
+/* Login layout from the reference file: brand panel + form side. */
+.login-wrap {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+.login-brand {
+  position: relative;
+  background: var(--night);
+  color: #f2f5f1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 44px;
+  isolation: isolate;
+}
+.login-brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 32, 26, 0.25) 0%,
+    rgba(20, 32, 26, 0.88) 78%
+  );
+}
+.brand-row {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  position: absolute; top: 48px; left: 48px; right: 48px; height: 180px;
+  padding: 0; margin-bottom: 0; text-align: center;
+}
+.brand-mark {
+  width: 72px; height: 72px; border-radius: 18px; flex: none;
+  background: var(--accent); color: #fff; display: grid; place-items: center;
+}
+.brand-mark i { font-size: 38px; }
+.brand-name { font-family: "Sora", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.15; }
+.brand-sub { font-size: 1rem; color: #c8d4c9; }
+.login-brand h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  line-height: 1.12;
+  margin: 0 0 14px;
+  font-weight: 800;
+  text-align: center;
+  max-width: 34rem;
+}
+.login-brand p.lead {
+  margin: 0;
+  color: #d9e2d9;
+  max-width: 34rem;
+  text-align: center;
+}
+.login-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 28px;
+}
+.login-card {
+  width: 100%;
+  max-width: 430px;
+}
+.login-card h2 {
+  font-size: 1.65rem;
+  margin: 0 0 6px;
+  font-weight: 800;
+}
+.login-card p.sub {
+  margin: 0 0 26px;
+  color: var(--ink-soft);
+}
+.register-callout {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+  text-align: center;
+}
+.register-callout p {
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+.btn-outline-accent {
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  color: var(--accent-dark);
+  width: 100%;
+}
+.btn-outline-accent:hover {
+  background: var(--accent-soft);
+}
 .client-note {
   margin-top: 22px;
   font-size: 0.92rem;
@@ -6,4 +101,84 @@
 }
 .client-note b {
   color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .login-wrap {
+    grid-template-columns: 1fr;
+  }
+  .login-brand {
+    padding: 96px 24px 30px;
+    justify-content: flex-start;
+    min-height: 0;
+  }
+  .brand-row {
+    left: 0;
+    right: 0;
+    top: 22px;
+    justify-content: center;
+    padding: 0 20px;
+  }
+  .login-brand h1 {
+    font-size: 1.7rem;
+  }
+  .login-brand p.lead {
+    margin-bottom: 0;
+  }
+  .login-side {
+    padding: 30px 20px 44px;
+    align-items: flex-start;
+  }
+}
+/* Register modal (floating window). */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(20, 32, 26, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 30px 28px;
+  max-height: 90svh;
+  overflow-y: auto;
+}
+.modal-card h2 {
+  font-size: 1.5rem;
+  margin: 0 0 6px;
+  font-weight: 800;
+}
+.modal-card p.sub {
+  margin: 0 0 22px;
+  color: var(--ink-soft);
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  display: grid;
+  place-items: center;
+}
+.modal-close:hover {
+  background: var(--surface-2);
+}
+.modal-close i {
+  font-size: 18px;
 }

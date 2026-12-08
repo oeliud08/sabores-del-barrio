@@ -26,7 +26,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
   :root {
     --bg: #10140f;
     --surface: #1a201a;
@@ -43,7 +43,7 @@
     --amber: #e8c766;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
-}
+} */
 
 * {
   box-sizing: border-box;

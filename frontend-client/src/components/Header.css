@@ -97,3 +97,26 @@
   font-size: 28px;
   color: #fff;
 }
+/* Clickable location label in the hero. */
+.brand-location {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: underline dotted;
+}
+.brand-location i {
+  font-size: 15px;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  flex: none;
+}
