@@ -1,0 +1,74 @@
+// Registration form for restaurant owners.
+// Calls register() from services/api.js; the token is saved there.
+import { useState } from 'react';
+import { register } from '../services/api';
+import './AuthForm.css';
+
+export default function RegisterForm({ onSuccess }) {
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await register(username, email, password);
+      onSuccess();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="field">
+        <label htmlFor="register-user">Usuario</label>
+        <input
+          id="register-user"
+          type="text"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+          autoComplete="username"
+        />
+      </div>
+      <div className="field">
+        <label htmlFor="register-email">Correo</label>
+        <input
+          id="register-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+        />
+      </div>
+      <div className="field">
+        <label htmlFor="register-pass">Contraseña</label>
+        <div className="input-wrap">
+          <input
+            id="register-pass"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={8}
+            autoComplete="new-password"
+          />
+        </div>
+        <p className="hint">Mínimo 8 caracteres.</p>
+      </div>
+      {error && <p className="form-error show">{error}</p>}
+      <button type="submit" className="btn btn-accent" disabled={loading}>
+        <i className="bi bi-person-plus"></i>
+        {loading ? ' Creando cuenta...' : ' Crear mi cuenta'}
+      </button>
+    </form>
+  );
+}

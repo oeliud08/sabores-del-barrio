@@ -1,9 +1,8 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 
-# Main URL patterns for the project.
-# 'api/restaurants/' includes all URLs from the restaurants app.
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/restaurants/', include('restaurants.urls')),
+    path('api/accounts/', include('accounts.urls')),
 ]

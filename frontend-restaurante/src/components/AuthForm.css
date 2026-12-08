@@ -1,0 +1,53 @@
+/* Shared styles for LoginForm and RegisterForm, from the reference file. */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.field {
+  margin-bottom: 16px;
+}
+.field label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+}
+.field .hint {
+  font-size: 0.83rem;
+  color: var(--ink-soft);
+  margin-top: 5px;
+}
+.input-wrap {
+  position: relative;
+}
+.input-wrap input {
+  padding-right: 52px;
+}
+.eye-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  border-radius: 10px;
+}
+.form-error {
+  display: none;
+  background: var(--closed-soft);
+  color: var(--closed);
+  border-radius: 11px;
+  padding: 10px 13px;
+  font-size: 0.92rem;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.form-error.show {
+  display: block;
+}

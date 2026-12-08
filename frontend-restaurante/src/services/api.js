@@ -1,0 +1,103 @@
+// API client for the restaurant owner app.
+// The token is stored in localStorage after login/register
+// and sent as "Authorization: Token <token>" on private requests.
+const API_URL = 'http://127.0.0.1:8000/api';
+const TOKEN_KEY = 'sabores_token';
+
+export function getToken() {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function saveToken(token) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function removeToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
+export function isLoggedIn() {
+  return Boolean(getToken());
+}
+
+function authHeaders() {
+  const token = getToken();
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Token ${token}` } : {}),
+  };
+}
+
+async function handleResponse(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // DRF returns field errors or {"error": "..."}; surface the first message.
+    const message = data.error || data.detail || JSON.stringify(data);
+    throw new Error(message);
+  }
+  return data;
+}
+
+// Register a new owner account; saves the token on success.
+export async function register(username, email, password) {
+  const res = await fetch(`${API_URL}/accounts/register/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, email, password }),
+  });
+  const data = await handleResponse(res);
+  saveToken(data.token);
+  return data;
+}
+
+// Log in an existing owner; saves the token on success.
+// Log in an existing owner by email; saves the token on success.
+export async function login(email, password) {
+  const res = await fetch(`${API_URL}/accounts/login/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await handleResponse(res);
+  saveToken(data.token);
+  return data;
+}
+
+export function logout() {
+  removeToken();
+}
+
+// My restaurant (private): GET returns it, PUT updates it.
+// Returns 404 until the owner creates their restaurant in the Dashboard.
+export async function getMyRestaurant() {
+  const res = await fetch(`${API_URL}/restaurants/my/`, {
+    headers: authHeaders(),
+  });
+  return handleResponse(res);
+}
+
+export async function updateMyRestaurant(data) {
+  const res = await fetch(`${API_URL}/restaurants/my/`, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+}
+
+// My menu (private): list and create items.
+export async function getMyMenu() {
+  const res = await fetch(`${API_URL}/restaurants/my/menu/`, {
+    headers: authHeaders(),
+  });
+  return handleResponse(res);
+}
+
+export async function createMenuItem(data) {
+  const res = await fetch(`${API_URL}/restaurants/my/menu/`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+}

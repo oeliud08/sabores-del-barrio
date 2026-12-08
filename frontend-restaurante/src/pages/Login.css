@@ -1,0 +1,9 @@
+.client-note {
+  margin-top: 22px;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.client-note b {
+  color: var(--ink);
+}
