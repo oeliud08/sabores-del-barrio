@@ -1,16 +1,86 @@
-// Dashboard: shown after login. If the owner has no restaurant yet,
-// show RestaurantForm to create it (with location). If they have one,
-// show the same form to edit it, plus the menu editor.
+// Dashboard: dark design from the reference screenshot.
+// Top: brand + open badge + logout. Header card: photo, name, hours, open toggle.
+// Tabs: Mi negocio / Horario / Envío y pago / Menú y precios.
+// Left: the form section for the active tab. Right: live preview,
+// "Así lo ven los clientes en el catálogo", built from the saved restaurant + menu.
+// No demo data: the preview shows only the owner's own saved restaurant.
 import { useEffect, useState } from "react";
-import { getMyRestaurant, getMyMenu, logout } from "../services/api";
+import { getMyRestaurant, getMyMenu, updateMyRestaurant, logout } from "../services/api";
 import RestaurantForm from "../components/RestaurantForm";
 import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
+
+const TABS = [
+  { id: "negocio", label: "Mi negocio" },
+  { id: "horario", label: "Horario" },
+  { id: "envio", label: "Envío y pago" },
+  { id: "menu", label: "Menú y precios" },
+];
+
+const COVER = "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80";
+
+// "18:30" -> "6:30 PM"
+function formatTime(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
+function Preview({ restaurant, menu }) {
+  if (!restaurant) return null;
+  const message = `Hola ${restaurant.name}, quiero hacer un pedido.`;
+  const waLink = `https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(message)}`;
+  return (
+    <div>
+      <div className="preview-card">
+        <div className="preview-cover">
+          <img src={COVER} alt={restaurant.name} />
+          <span className={restaurant.is_open ? "preview-open" : "preview-closed"}>
+            {restaurant.is_open ? "Abierto ahora" : "Cerrado ahora"}
+          </span>
+        </div>
+        <div className="preview-body">
+          <div className="preview-cat">{restaurant.category}</div>
+          <h3>{restaurant.name}</h3>
+          <p className="preview-meta"><i className="bi bi-geo-alt-fill"></i> {restaurant.address}</p>
+          <p>{restaurant.description}</p>
+          <p className="preview-meta"><i className="bi bi-clock"></i> {restaurant.days} · {formatTime(restaurant.opens_at)} a {formatTime(restaurant.closes_at)}</p>
+          <p className="preview-meta">{restaurant.delivery_info} · {restaurant.payment_methods}</p>
+          <h4>MENÚ · PRECIOS EN MXN</h4>
+          <ul className="preview-menu">
+            {menu.map((item) => (
+              <li key={item.id}>
+                <span>{item.name}{item.is_sold_out && <em> Agotado</em>}</span>
+                <strong>${item.price}</strong>
+              </li>
+            ))}
+            {menu.length === 0 && <li>Aún no tienes platillos.</li>}
+          </ul>
+          <a className="btn btn-wa preview-wa" href={waLink} target="_blank" rel="noreferrer">
+            <i className="bi bi-whatsapp"></i> Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+      <div className="preview-card how">
+        <h4><i className="bi bi-chat-dots"></i> Cómo te piden</h4>
+        <p>Sin pedidos dentro de la página.</p>
+        <p>El cliente toca “Pedir por WhatsApp” en tu tarjeta del catálogo y se le abre un chat contigo con este mensaje ya escrito:</p>
+        <p className="how-msg">“{message}”</p>
+        <a className="btn btn-wa preview-wa" href={waLink} target="_blank" rel="noreferrer">
+          <i className="bi bi-whatsapp"></i> Probar mi botón de WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard({ onLogout }) {
   const [restaurant, setRestaurant] = useState(null);
   const [menu, setMenu] = useState([]);
   const [status, setStatus] = useState("Cargando tu restaurante...");
+  const [tab, setTab] = useState("negocio");
 
   function loadMenu() {
     getMyMenu()
@@ -36,6 +106,16 @@ export default function Dashboard({ onLogout }) {
     loadRestaurant();
   }, []);
 
+  async function handleToggleOpen() {
+    if (!restaurant) return;
+    try {
+      await updateMyRestaurant({ ...restaurant, is_open: !restaurant.is_open });
+      loadRestaurant();
+    } catch (err) {
+      setStatus(err.message);
+    }
+  }
+
   function handleLogout() {
     logout();
     onLogout();
@@ -45,40 +125,92 @@ export default function Dashboard({ onLogout }) {
     <div className="panel-wrap">
       <div className="topbar">
         <div className="brand-row">
-          <div className="brand-mark">
-            <i className="bi bi-shop"></i>
+          <div className="brand-mark"><i className="bi bi-shop"></i></div>
+          <div>
+            <div className="brand-name">Sabores del Barrio</div>
+            <div className="brand-sub">Panel de restaurantes</div>
           </div>
-          <div className="brand-name">Sabores del Barrio</div>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={handleLogout}>
-          <i className="bi bi-box-arrow-right"></i> Salir
-        </button>
+        <div className="topbar-right">
+          {restaurant && (
+            <span className={restaurant.is_open ? "open-badge" : "closed-badge"}>
+              {restaurant.is_open ? "Abierta ahora" : "Cerrada ahora"}
+            </span>
+          )}
+          <button type="button" className="btn btn-ghost" onClick={handleLogout}>
+            <i className="bi bi-box-arrow-right"></i> Salir
+          </button>
+        </div>
       </div>
 
       <main className="panel-main">
-        <h1>{restaurant ? restaurant.name : "Crear mi tienda"}</h1>
-        {restaurant && (
-          <p className="sub">
-            {restaurant.is_open ? "Abierta ahora" : "Cerrada / desconectada"} ·{" "}
-            {restaurant.location_label || "Sin ubicación fijada"}
-          </p>
-        )}
         {status && <p>{status}</p>}
 
-        <div className="panel-grid">
-          <section className="card">
-            <h2>Mi tienda</h2>
-            <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} />
+        {restaurant && (
+          <section className="card header-card">
+            <img className="header-photo" src={COVER} alt={restaurant.name} />
+            <div className="header-info">
+              <div className="preview-cat">{restaurant.category}</div>
+              <h1>{restaurant.name}</h1>
+              <p className="sub">{restaurant.address} · {restaurant.days} · {formatTime(restaurant.opens_at)} a {formatTime(restaurant.closes_at)}</p>
+              <div className="open-toggle">
+                <button
+                  type="button"
+                  className={restaurant.is_open ? "switch on" : "switch"}
+                  onClick={handleToggleOpen}
+                  aria-pressed={restaurant.is_open}
+                  aria-label="Abrir o cerrar la tienda"
+                >
+                  <span />
+                </button>
+                <div>
+                  <strong>{restaurant.is_open ? "Estás abierto ahora" : "Estás cerrado ahora"}</strong>
+                  <p>Apágalo si hoy no vas a abrir, aunque sea tu horario. El catálogo lo muestra al momento.</p>
+                </div>
+              </div>
+            </div>
           </section>
+        )}
 
-          <section className="card">
-            <h2>Mi menú</h2>
-            {restaurant ? (
-              <MenuEditor menu={menu} onChanged={loadMenu} />
+        {restaurant && (
+          <nav className="tabs">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={tab === t.id ? "tab active" : "tab"}
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+        )}
+
+        <div className="panel-grid">
+          <div>
+            {tab === "menu" && restaurant ? (
+              <section className="card">
+                <h2><i className="bi bi-card-list"></i> Menú y precios</h2>
+                <p className="sub">Agrega, edita y marca agotados tus platillos.</p>
+                <MenuEditor menu={menu} onChanged={loadMenu} />
+              </section>
             ) : (
-              <p>Primero crea tu tienda para poder agregar platillos.</p>
+              <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} section={restaurant ? tab : "negocio"} />
             )}
-          </section>
+            {!restaurant && (
+              <p className="sub">Crea tu tienda para poder agregar platillos.</p>
+            )}
+          </div>
+
+          <aside>
+            <p className="preview-title">Así lo ven los clientes en el catálogo</p>
+            {restaurant ? (
+              <Preview restaurant={restaurant} menu={menu} />
+            ) : (
+              <p className="sub">Tu vista previa aparecerá aquí cuando crees tu tienda.</p>
+            )}
+          </aside>
         </div>
       </main>
     </div>

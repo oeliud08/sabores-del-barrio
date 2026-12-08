@@ -112,13 +112,13 @@ export default function MenuEditor({ menu, onChanged }) {
         )}
       </form>
 
-      <ul>
+      <ul className="menu-list">
         {menu.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} className="menu-item">
             <strong>{item.name}</strong> — ${item.price}
             {item.is_daily_special && ' · Especial del día'}
             {item.is_sold_out && ' · Agotado'}
-            <div>
+            <div className="menu-item-actions">
               <button type="button" className="btn btn-ghost" onClick={() => startEdit(item)}>
                 Editar
               </button>
