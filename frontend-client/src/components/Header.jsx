@@ -1,29 +1,31 @@
-import { useEffect, useState } from 'react'
-import SearchBar from './SearchBar'
-import './Header.css'
+import { useEffect, useState } from "react";
+import SearchBar from "./SearchBar";
+import "./Header.css";
 
 // Header component: green hero with brand, count, join link, theme toggle and search.
 // Props: count (number of restaurants), search, onSearchChange.
 export default function Header({ count, search, onSearchChange }) {
   // Theme state: 'light', 'dark', or null (follow the system).
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme'))
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme"));
 
   useEffect(() => {
     if (theme) {
-      document.documentElement.setAttribute('data-theme', theme)
-      localStorage.setItem('theme', theme)
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
     } else {
-      document.documentElement.removeAttribute('data-theme')
-      localStorage.removeItem('theme')
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.removeItem("theme");
     }
-  }, [theme])
+  }, [theme]);
 
   return (
     <header className="hero">
       <div className="wrap">
         <div className="hero-top">
           <div className="brand">
-            <div className="brand-mark">🍴</div>
+            <div className="brand-mark">
+              <i className="bi bi-shop"></i>
+            </div>
             <div>
               <h1>Sabores del Barrio</h1>
               <p className="brand-meta">
@@ -41,10 +43,10 @@ export default function Header({ count, search, onSearchChange }) {
             <button
               type="button"
               className="btn-theme"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label="Cambiar entre modo claro y oscuro"
             >
-              {theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro'}
+              {theme === "dark" ? "☀️ Claro" : "🌙 Oscuro"}
             </button>
           </div>
         </div>
@@ -55,5 +57,5 @@ export default function Header({ count, search, onSearchChange }) {
         <SearchBar value={search} onChange={onSearchChange} />
       </div>
     </header>
-  )
+  );
 }

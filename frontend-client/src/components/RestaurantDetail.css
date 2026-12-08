@@ -237,3 +237,19 @@
     max-height: 88dvh;
   }
 }
+
+/* Bootstrap Icons: WhatsApp icon size in the detail button. */
+.btn-wa-big i {
+  font-size: 24px;
+}
+/* Bootstrap Icons: icons in the detail card. */
+.sheet-title i {
+  font-size: 16px;
+}
+.info-box .ic i {
+  font-size: 19px;
+}
+.menu-head h3 i {
+  font-size: 18px;
+  color: var(--accent);
+}

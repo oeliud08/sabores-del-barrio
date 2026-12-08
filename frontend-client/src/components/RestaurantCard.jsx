@@ -1,31 +1,47 @@
-import './RestaurantCard.css'
+import "./RestaurantCard.css";
 
 // RestaurantCard component: one restaurant in the grid.
 // Props: restaurant, onClick (opens the detail view).
 export default function RestaurantCard({ restaurant, onClick }) {
-  const prices = restaurant.menu_items.map((item) => Number(item.price))
-  const minPrice = prices.length ? Math.min(...prices) : null
-  const maxPrice = prices.length ? Math.max(...prices) : null
+  const prices = restaurant.menu_items.map((item) => Number(item.price));
+  const minPrice = prices.length ? Math.min(...prices) : null;
+  const maxPrice = prices.length ? Math.max(...prices) : null;
 
+  // WhatsApp link: prewritten message, encoded for the URL.
+  const message = encodeURIComponent(
+    `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
+  );
+  const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
   return (
     <article className="card" onClick={onClick}>
       <div className="card-photo">
         {restaurant.name.charAt(0)}
-        <span className={`badge-open ${restaurant.is_open ? 'is-open' : 'is-closed'}`}>
-          ● {restaurant.is_open ? 'Abierto' : 'Cerrado'}
+        <span
+          className={`badge-open ${restaurant.is_open ? "is-open" : "is-closed"}`}
+        >
+          ● {restaurant.is_open ? "Abierto" : "Cerrado"}
         </span>
         {minPrice !== null && (
-          <span className="badge-price">${minPrice} – ${maxPrice}</span>
+          <span className="badge-price">
+            ${minPrice} – ${maxPrice}
+          </span>
         )}
       </div>
       <div className="card-body">
         <div className="card-row">
           <span className="card-cat">{restaurant.category}</span>
-          <span className="card-hours">🕐 {restaurant.opens_at} – {restaurant.closes_at}</span>
+          <span className="card-hours">
+            <span className="card-hours">
+              <i className="bi bi-clock"></i> {restaurant.opens_at} –{" "}
+              {restaurant.closes_at}
+            </span>
+          </span>
         </div>
         <h3>{restaurant.name}</h3>
-        <p className={`card-status ${restaurant.is_open ? 'is-open' : 'is-closed'}`}>
-          {restaurant.is_open ? 'Abierto ahora' : 'Cerrado'}
+        <p
+          className={`card-status ${restaurant.is_open ? "is-open" : "is-closed"}`}
+        >
+          {restaurant.is_open ? "Abierto ahora" : "Cerrado"}
         </p>
         <p className="card-desc">{restaurant.description}</p>
         <div className="card-tags">
@@ -34,17 +50,20 @@ export default function RestaurantCard({ restaurant, onClick }) {
         </div>
       </div>
       <div className="card-actions">
-        <button type="button" className="btn-menu">Ver menú</button>
+        <button type="button" className="btn-menu">
+          Ver menú
+        </button>
         <a
           className="btn-wa"
-          href={`https://wa.me/${restaurant.whatsapp}`}
+          href={whatsappUrl}
           target="_blank"
           rel="noreferrer"
           onClick={(e) => e.stopPropagation()}
         >
+          <i className="bi bi-whatsapp"></i>
           WhatsApp
         </a>
       </div>
     </article>
-  )
+  );
 }

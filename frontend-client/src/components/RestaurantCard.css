@@ -1,37 +1,157 @@
 /* RestaurantCard styles: white card, photo area, badges and actions. */
 .card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-  cursor: pointer; transition: transform .18s ease, box-shadow .18s ease;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
-.card:hover { transform: translateY(-3px); box-shadow: 0 24px 60px -12px rgba(20,16,10,.35); }
-.card-photo { position: relative; aspect-ratio: 16 / 9; background: var(--bg-soft); display: grid; place-items: center; font-size: 48px; font-weight: 900; color: var(--brand); }
-.badge-open, .badge-price {
-  position: absolute; top: 12px; border-radius: 999px; font-weight: 900; font-size: .85rem; padding: 6px 13px;
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 60px -12px rgba(20, 16, 10, 0.35);
 }
-.badge-open { left: 12px; }
-.badge-open.is-open { background: var(--open-bg); color: var(--open-ink); }
-.badge-open.is-closed { background: var(--closed-bg); color: var(--closed-ink); }
-.badge-price { right: 12px; background: rgba(255,255,255,.94); color: #262019; }
-.card-body { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; }
-.card-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.card-cat { color: var(--accent); font-weight: 900; font-size: .8rem; letter-spacing: .09em; text-transform: uppercase; }
-.card-hours { color: var(--ink-3); font-weight: 700; font-size: .88rem; white-space: nowrap; }
-.card h3 { margin: 0; font-size: 1.32rem; font-weight: 900; line-height: 1.2; }
-.card-status { margin: 0; font-weight: 800; font-size: .9rem; }
-.card-status.is-open { color: var(--open-ink); }
-.card-status.is-closed { color: var(--closed-ink); }
-.card-desc { margin: 0; color: var(--ink-2); font-weight: 600; font-size: .97rem; }
-.card-tags { display: flex; flex-wrap: wrap; gap: 7px; }
-.tag { background: var(--bg-soft); color: var(--ink-2); font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 6px 12px; }
-.card-actions { display: flex; gap: 10px; padding: 4px 18px 18px; margin-top: auto; }
+.card-photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-soft);
+  display: grid;
+  place-items: center;
+  font-size: 48px;
+  font-weight: 900;
+  color: var(--brand);
+}
+.badge-open,
+.badge-price {
+  position: absolute;
+  top: 12px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.85rem;
+  padding: 6px 13px;
+}
+.badge-open {
+  left: 12px;
+}
+.badge-open.is-open {
+  background: var(--open-bg);
+  color: var(--open-ink);
+}
+.badge-open.is-closed {
+  background: var(--closed-bg);
+  color: var(--closed-ink);
+}
+.badge-price {
+  right: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #262019;
+}
+.card-body {
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+.card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card-cat {
+  color: var(--accent);
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.card-hours {
+  color: var(--ink-3);
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.card h3 {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.card-status {
+  margin: 0;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.card-status.is-open {
+  color: var(--open-ink);
+}
+.card-status.is-closed {
+  color: var(--closed-ink);
+}
+.card-desc {
+  margin: 0;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.97rem;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tag {
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.card-actions {
+  display: flex;
+  gap: 10px;
+  padding: 4px 18px 18px;
+  margin-top: auto;
+}
 .btn-menu {
-  min-height: 48px; padding: 10px 18px; border-radius: 13px; flex: 0 0 auto;
-  border: 1.5px solid var(--chip-line); background: var(--surface); font-weight: 900;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 13px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--chip-line);
+  background: var(--surface);
+  font-weight: 900;
 }
 .btn-wa {
-  min-height: 48px; padding: 10px 16px; border-radius: 13px; flex: 1 1 auto;
-  border: 0; background: var(--wa); color: #fff; font-weight: 900; text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 13px;
+  flex: 1 1 auto;
+  border: 0;
+  background: var(--wa);
+  color: #fff;
+  font-weight: 900;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
-.btn-wa:hover { background: var(--wa-deep); }
+.btn-wa:hover {
+  background: var(--wa-deep);
+}
+
+/* Bootstrap Icons: WhatsApp icon size in the card button. */
+.btn-wa i {
+  font-size: 20px;
+}
+/* Bootstrap Icons: clock icon in the card. */
+.card-hours i {
+  font-size: 14px;
+}

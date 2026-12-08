@@ -5,6 +5,12 @@ import "./RestaurantDetail.css";
 export default function RestaurantDetail({ restaurant, onClose }) {
   if (!restaurant) return null;
 
+  // WhatsApp link: prewritten message, encoded for the URL.
+  const message = encodeURIComponent(
+    `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
+  );
+  const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
+
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
@@ -22,7 +28,7 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           </button>
           <div className="sheet-title">
             <h2>{restaurant.name}</h2>
-            <p>📍 {restaurant.address}</p>
+            <p><i className="bi bi-geo-alt-fill"></i> {restaurant.address}</p>
           </div>
         </div>
 
@@ -30,7 +36,7 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           <p className="sheet-desc">{restaurant.description}</p>
 
           <div className="info-box">
-            <div className="ic">🕐</div>
+            <div className="ic"><i className="bi bi-clock"></i></div>
             <div>
               <h4>Horario</h4>
               <p>
@@ -46,7 +52,7 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           </div>
 
           <div className="info-box">
-            <div className="ic">🛵</div>
+            <div className="ic"><i className="bi bi-bicycle"></i></div>
             <div>
               <h4>Entrega y pago</h4>
               <p>
@@ -56,7 +62,7 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           </div>
 
           <div className="menu-head">
-            <h3>🍽️ MENÚ DESTACADO</h3>
+            <h3><i className="bi bi-card-list"></i> MENÚ DESTACADO</h3>
             <span>Precios en MXN</span>
           </div>
           <ul className="menu-list">
@@ -77,10 +83,11 @@ export default function RestaurantDetail({ restaurant, onClose }) {
         <div className="sheet-foot">
           <a
             className="btn-wa-big"
-            href={`https://wa.me/${restaurant.whatsapp}`}
+            href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
           >
+            <i className="bi bi-whatsapp"></i>
             Hacer pedido por WhatsApp
           </a>
           <small>

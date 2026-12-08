@@ -5,7 +5,7 @@ import './SearchBar.css'
 export default function SearchBar({ value, onChange }) {
   return (
     <div className="searchbar" role="search">
-      <span>🔍</span>
+      <span><i className="bi bi-search"></i></span>
       <input
         type="search"
         value={value}

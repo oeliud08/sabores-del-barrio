@@ -83,6 +83,17 @@
 
 /* Theme toggle: same pill style as the locales count. */
 .btn-theme {
-  min-height: 44px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px;
-  padding: 9px 16px; background: rgba(255,255,255,.14); color: #fff; font-weight: 800;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 9px 16px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 800;
+}
+
+/* Bootstrap Icons: brand mark icon. */
+.brand-mark i {
+  font-size: 28px;
+  color: #fff;
 }
