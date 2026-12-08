@@ -13,6 +13,11 @@ class Restaurant(models.Model):
     description = models.TextField(blank=True)
     category = models.CharField(max_length=50)
     address = models.CharField(max_length=200)
+    # Fixed location, captured once when the store is created.
+    # It can only be changed while the store is closed (is_open=False).
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    location_label = models.CharField(max_length=100, blank=True)
     whatsapp = models.CharField(max_length=20)
     email = models.EmailField(blank=True)
     opens_at = models.TimeField()

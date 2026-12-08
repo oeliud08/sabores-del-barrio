@@ -1,11 +1,11 @@
 // Dashboard: shown after login. If the owner has no restaurant yet,
 // show RestaurantForm to create it (with location). If they have one,
-// show the same form to edit it, plus the menu list.
+// show the same form to edit it, plus the menu editor.
 import { useEffect, useState } from "react";
 import { getMyRestaurant, getMyMenu, logout } from "../services/api";
 import RestaurantForm from "../components/RestaurantForm";
-import "./Dashboard.css";
 import MenuEditor from "../components/MenuEditor";
+import "./Dashboard.css";
 
 export default function Dashboard({ onLogout }) {
   const [restaurant, setRestaurant] = useState(null);
@@ -18,7 +18,7 @@ export default function Dashboard({ onLogout }) {
       .catch(() => setMenu([]));
   }
 
-  useEffect(() => {
+  function loadRestaurant() {
     getMyRestaurant()
       .then((data) => {
         setRestaurant(data);
@@ -30,6 +30,10 @@ export default function Dashboard({ onLogout }) {
         setRestaurant(null);
         setStatus("");
       });
+  }
+
+  useEffect(() => {
+    loadRestaurant();
   }, []);
 
   function handleLogout() {
@@ -63,28 +67,16 @@ export default function Dashboard({ onLogout }) {
 
         <div className="panel-grid">
           <section className="card">
+            <h2>Mi tienda</h2>
+            <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} />
+          </section>
+
+          <section className="card">
             <h2>Mi menú</h2>
             {restaurant ? (
               <MenuEditor menu={menu} onChanged={loadMenu} />
             ) : (
               <p>Primero crea tu tienda para poder agregar platillos.</p>
-            )}
-          </section>
-
-          <section className="card">
-            <h2>Mi menú</h2>
-            {menu.length === 0 ? (
-              <p>
-                Aún no tienes platillos. El editor de menú es el siguiente paso.
-              </p>
-            ) : (
-              <ul>
-                {menu.map((item) => (
-                  <li key={item.id}>
-                    {item.name} — ${item.price}
-                  </li>
-                ))}
-              </ul>
             )}
           </section>
         </div>

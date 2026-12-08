@@ -3,7 +3,9 @@ from .views import (
     RestaurantListView,
     RestaurantDetailView,
     MyRestaurantView,
+    MyRestaurantCreateView,
     MyMenuItemListView,
+    MyMenuItemDetailView,
 )
 
 # URL patterns for the restaurants API.
@@ -11,10 +13,15 @@ from .views import (
 urlpatterns = [
     # Public list: GET /api/restaurants/
     path('', RestaurantListView.as_view(), name='restaurant-list'),
+    # Private create: POST /api/restaurants/my/create/
+    path('my/create/', MyRestaurantCreateView.as_view(), name='my-restaurant-create'),
     # Private: GET / PUT /api/restaurants/my/
     path('my/', MyRestaurantView.as_view(), name='my-restaurant'),
     # Private menu: GET / POST /api/restaurants/my/menu/
     path('my/menu/', MyMenuItemListView.as_view(), name='my-menu'),
     # Public detail: GET /api/restaurants/1/
+    # Private menu item: GET / PUT / PATCH / DELETE /api/restaurants/my/menu/1/
+    path('my/menu/<int:pk>/', MyMenuItemDetailView.as_view(), name='my-menu-detail'),
     path('<int:pk>/', RestaurantDetailView.as_view(), name='restaurant-detail'),
+    
 ]
