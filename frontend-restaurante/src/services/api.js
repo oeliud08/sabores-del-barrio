@@ -85,6 +85,17 @@ export async function updateMyRestaurant(data) {
   return handleResponse(res);
 }
 
+// Create my restaurant (private): POST creates the owner's first restaurant.
+// Location is sent here once and fixed by the backend.
+export async function createMyRestaurant(data) {
+  const res = await fetch(`${API_URL}/restaurants/my/create/`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+}
+
 // My menu (private): list and create items.
 export async function getMyMenu() {
   const res = await fetch(`${API_URL}/restaurants/my/menu/`, {
@@ -100,4 +111,24 @@ export async function createMenuItem(data) {
     body: JSON.stringify(data),
   });
   return handleResponse(res);
+}
+
+// Update one menu item (private): PUT /api/restaurants/my/menu/<id>/
+export async function updateMenuItem(id, data) {
+  const res = await fetch(`${API_URL}/restaurants/my/menu/${id}/`, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify(data),
+  });
+  return handleResponse(res);
+}
+
+// Delete one menu item (private): DELETE /api/restaurants/my/menu/<id>/
+export async function deleteMenuItem(id) {
+  const res = await fetch(`${API_URL}/restaurants/my/menu/${id}/`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) return handleResponse(res);
+  return true;
 }
