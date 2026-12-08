@@ -158,7 +158,28 @@ export default function RestaurantForm({
     if (!restaurant) return;
     setForm({ ...EMPTY, ...restaurant });
     setSelectedDays(parseDays(restaurant.days));
-    setSelectedPayments(parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS));
+    setSelectedPayments(
+      parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS),
+    );
+  }, [restaurant?.id]);
+
+  // When the store arrives, load its saved photos by the store's real id.
+  // Without this, the form keeps the samples loaded with id null ('new'),
+  // and saving the form would overwrite the real photos with samples.
+  useEffect(() => {
+    if (!restaurant?.id) return;
+    const savedForStore = localStorage.getItem(
+      `sabores_photos_${restaurant.id}`,
+    );
+    if (!savedForStore) {
+      const uploadedBefore = loadPhotos("new");
+      const hasRealUpload = uploadedBefore.some(
+        (p) => !SAMPLE_PHOTOS.includes(p),
+      );
+      if (hasRealUpload) savePhotos(restaurant.id, uploadedBefore);
+    }
+    setPhotos(loadPhotos(restaurant.id));
+    setCover(0);
   }, [restaurant?.id]);
 
   function set(field, value) {
@@ -191,17 +212,19 @@ export default function RestaurantForm({
     });
   }
 
-  // Upload up to 3 photos from the device. New photos are added after the
-  // ones already there, and the list is cut to 3.
   async function handleUploadPhotos(e) {
     const files = e.target.files;
     if (!files || files.length === 0) return;
     const urls = await readFilesAsDataUrls(files);
-    setPhotos((prev) => {
-      const next = [...prev, ...urls].slice(-MAX_PHOTOS);
-      savePhotos(restaurant ? restaurant.id : null, next);
-      return next;
-    });
+    const next = [...photos, ...urls].slice(-MAX_PHOTOS);
+    if (!savePhotos(restaurant ? restaurant.id : null, next)) {
+      setError(
+        "La foto no se pudo guardar en este navegador: el almacenamiento está lleno. Borra una foto e inténtalo de nuevo.",
+      );
+      e.target.value = "";
+      return;
+    }
+    setPhotos(next);
     // Clear the input so the same file can be chosen again.
     e.target.value = "";
   }
@@ -256,11 +279,9 @@ export default function RestaurantForm({
     }
     setLoading(true);
     try {
-      // Photos stay in the browser for now; the API has no photo field yet.
-      savePhotos(restaurant ? restaurant.id : null, photos);
-      // Photos live only in this browser for now (the API has no photo field
-      // yet), so saving the form must also save the photos under the store's key.
-      savePhotos(restaurant?.id || "new", photos);
+      // Photos are already saved when they are uploaded or removed, so
+      // saving the form must not re-save them: on reload the state could
+      // still hold the samples and would overwrite the real photos.
       if (isCreate) {
         await createMyRestaurant(form);
       } else {

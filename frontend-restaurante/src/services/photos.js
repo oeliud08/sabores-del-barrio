@@ -29,13 +29,21 @@ export function loadPhotos(restaurantId) {
 export function savePhotos(restaurantId, photos) {
   try {
     localStorage.setItem(key(restaurantId), JSON.stringify(photos.slice(0, MAX_PHOTOS)));
+    return true;
   } catch {
-    // localStorage full or unavailable: photos stay in memory only.
+    // Quota exceeded (a full-size photo data URL is several MB):
+    // the caller must tell the user, not stay silent.
+    return false;
   }
 }
 
 // Read image files (File objects) as data URLs, so they can be previewed
 // and saved in localStorage without a backend upload yet.
+// Read image files as data URLs, downscaled to max 800 px wide (JPEG,
+// quality 0.8), so they fit in localStorage (~5 MB quota). A full-size
+// phone photo as a data URL is several MB and setItem throws
+// QuotaExceededError, so it looked saved in the session and vanished
+// on reload.
 export function readFilesAsDataUrls(files) {
   const list = Array.from(files || []).filter((f) => f.type.startsWith('image/'));
   return Promise.all(
@@ -43,7 +51,19 @@ export function readFilesAsDataUrls(files) {
       (file) =>
         new Promise((resolve) => {
           const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, 800 / img.width);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = () => resolve(null);
+            img.src = reader.result;
+          };
           reader.onerror = () => resolve(null);
           reader.readAsDataURL(file);
         }),
