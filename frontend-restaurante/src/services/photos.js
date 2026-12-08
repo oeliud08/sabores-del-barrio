@@ -20,7 +20,7 @@ export function loadPhotos(restaurantId) {
     const raw = localStorage.getItem(key(restaurantId));
     if (!raw) return [...SAMPLE_PHOTOS];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : [...SAMPLE_PHOTOS];
+    return Array.isArray(parsed) ? parsed : [...SAMPLE_PHOTOS];
   } catch {
     return [...SAMPLE_PHOTOS];
   }

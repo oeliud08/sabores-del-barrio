@@ -37,19 +37,33 @@
   color: #fff;
 }
 
-.topbar .brand-sub { font-size: 0.82rem; color: #a8a8a8; }
+.topbar .brand-sub {
+  font-size: 0.82rem;
+  color: #a8a8a8;
+}
 
-.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 
-.open-badge, .closed-badge {
+.open-badge,
+.closed-badge {
   font-size: 0.85rem;
   font-weight: 700;
   padding: 6px 12px;
   border-radius: 999px;
 }
 
-.open-badge { background: #123524; color: #4ade80; }
-.closed-badge { background: #3a1d16; color: #f87171; }
+.open-badge {
+  background: #123524;
+  color: #4ade80;
+}
+.closed-badge {
+  background: #3a1d16;
+  color: #f87171;
+}
 
 .panel-main {
   max-width: 1180px;
@@ -57,9 +71,18 @@
   padding: 24px 20px 48px;
 }
 
-.panel-main h1 { margin: 0 0 6px; color: #fff; }
-.panel-main .sub { margin: 0 0 18px; color: #a8a8a8; }
-.panel-main .hint { color: #a8a8a8; font-size: 0.88rem; }
+.panel-main h1 {
+  margin: 0 0 6px;
+  color: #fff;
+}
+.panel-main .sub {
+  margin: 0 0 18px;
+  color: #a8a8a8;
+}
+.panel-main .hint {
+  color: #a8a8a8;
+  font-size: 0.88rem;
+}
 
 .panel-grid {
   display: grid;
@@ -69,8 +92,14 @@
 }
 
 @media (min-width: 960px) {
-  .panel-grid { grid-template-columns: 1.25fr 1fr; align-items: start; }
-  .panel-grid aside { position: sticky; top: 20px; }
+  .panel-grid {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: start;
+  }
+  .panel-grid aside {
+    position: sticky;
+    top: 20px;
+  }
 }
 
 .card {
@@ -90,7 +119,9 @@
   gap: 8px;
 }
 
-.card h2 i { color: var(--accent); }
+.card h2 i {
+  color: var(--accent);
+}
 
 /* Header card with photo + open toggle. */
 .header-card {
@@ -118,7 +149,11 @@
   margin-top: 14px;
 }
 
-.open-toggle p { margin: 4px 0 0; color: #a8a8a8; font-size: 0.88rem; }
+.open-toggle p {
+  margin: 4px 0 0;
+  color: #a8a8a8;
+  font-size: 0.88rem;
+}
 
 .switch {
   width: 52px;
@@ -140,8 +175,12 @@
   transition: transform 0.15s;
 }
 
-.switch.on { background: #22c55e; }
-.switch.on span { transform: translateX(24px); }
+.switch.on {
+  background: #22c55e;
+}
+.switch.on span {
+  transform: translateX(24px);
+}
 
 /* Tabs. */
 .tabs {
@@ -160,10 +199,15 @@
   font-weight: 700;
 }
 
-.tab.active { background: #2a2a2a; color: #fff; }
+.tab.active {
+  background: #2a2a2a;
+  color: #fff;
+}
 
 /* Dark form fields, scoped to the panel. */
-.panel-wrap .field label { color: #e8e8e8; }
+.panel-wrap .field label {
+  color: #e8e8e8;
+}
 .panel-wrap input[type="text"],
 .panel-wrap input[type="email"],
 .panel-wrap input[type="time"],
@@ -172,12 +216,18 @@
   border: 1.5px solid #333;
   color: #fff;
 }
-.panel-wrap input::placeholder { color: #8a8a8a; }
+.panel-wrap input::placeholder {
+  color: #8a8a8a;
+}
 .panel-wrap input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(228, 87, 29, 0.25);
 }
-.panel-wrap .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.panel-wrap .field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 
 .panel-wrap .btn-ghost {
   background: #222;
@@ -196,7 +246,10 @@
   color: #fff;
 }
 
-.cover-row { display: flex; gap: 10px; }
+.cover-row {
+  display: flex;
+  gap: 10px;
+}
 .cover-thumb {
   border: 2px solid transparent;
   border-radius: 12px;
@@ -207,11 +260,22 @@
   min-height: 74px;
   background: #222;
 }
-.cover-thumb.on { border-color: var(--accent); }
-.cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover-thumb.on {
+  border-color: var(--accent);
+}
+.cover-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 /* Live preview, right column. */
-.preview-title { font-weight: 700; color: #d8d8d8; margin: 0 0 10px; }
+.preview-title {
+  font-weight: 700;
+  color: #d8d8d8;
+  margin: 0 0 10px;
+}
 
 .preview-card {
   background: #1a1a1a;
@@ -221,10 +285,18 @@
   margin-bottom: 20px;
 }
 
-.preview-cover { position: relative; }
-.preview-cover img { width: 100%; height: 190px; object-fit: cover; display: block; }
+.preview-cover {
+  position: relative;
+}
+.preview-cover img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
 
-.preview-open, .preview-closed {
+.preview-open,
+.preview-closed {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -235,17 +307,47 @@
   background: rgba(0, 0, 0, 0.65);
 }
 
-.preview-open { color: #4ade80; }
-.preview-closed { color: #f87171; }
+.preview-open {
+  color: #4ade80;
+}
+.preview-closed {
+  color: #f87171;
+}
 
-.preview-body { padding: 18px; }
-.preview-cat { color: var(--accent); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.preview-body h3 { margin: 4px 0 8px; color: #fff; }
-.preview-body p { color: #c8c8c8; font-size: 0.94rem; }
-.preview-meta { color: #a8a8a8; font-size: 0.9rem; }
-.preview-body h4 { margin: 18px 0 8px; font-size: 0.85rem; letter-spacing: 0.06em; color: #e8e8e8; }
+.preview-body {
+  padding: 18px;
+}
+.preview-cat {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.preview-body h3 {
+  margin: 4px 0 8px;
+  color: #fff;
+}
+.preview-body p {
+  color: #c8c8c8;
+  font-size: 0.94rem;
+}
+.preview-meta {
+  color: #a8a8a8;
+  font-size: 0.9rem;
+}
+.preview-body h4 {
+  margin: 18px 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: #e8e8e8;
+}
 
-.preview-menu { list-style: none; margin: 0 0 16px; padding: 0; }
+.preview-menu {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
 .preview-menu li {
   display: flex;
   justify-content: space-between;
@@ -254,13 +356,32 @@
   border-bottom: 1px solid #2a2a2a;
   color: #e8e8e8;
 }
-.preview-menu li em { color: var(--accent); font-style: normal; font-weight: 700; }
+.preview-menu li em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+}
 
-.preview-wa { width: 100%; }
-.preview-card.how { padding: 18px; }
-.preview-card.how h4 { margin: 0 0 8px; color: #fff; display: flex; gap: 8px; align-items: center; }
-.preview-card.how h4 i { color: var(--accent); }
-.preview-card.how p { color: #c8c8c8; font-size: 0.94rem; }
+.preview-wa {
+  width: 100%;
+}
+.preview-card.how {
+  padding: 18px;
+}
+.preview-card.how h4 {
+  margin: 0 0 8px;
+  color: #fff;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.preview-card.how h4 i {
+  color: var(--accent);
+}
+.preview-card.how p {
+  color: #c8c8c8;
+  font-size: 0.94rem;
+}
 .how-msg {
   background: #222;
   border-radius: 10px;
@@ -269,7 +390,13 @@
 }
 
 /* Menu editor list, dark. */
-.menu-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.menu-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
 .menu-item {
   display: flex;
   justify-content: space-between;
@@ -280,12 +407,24 @@
   border-radius: 12px;
   padding: 10px 12px;
 }
-.menu-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.menu-item-actions .btn { padding: 8px 10px; min-height: 0; font-size: 0.88rem; }
+.menu-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.menu-item-actions .btn {
+  padding: 8px 10px;
+  min-height: 0;
+  font-size: 0.88rem;
+}
 
 @media (max-width: 960px) {
-  .header-card { grid-template-columns: 1fr; }
-  .header-photo { height: 180px; }
+  .header-card {
+    grid-template-columns: 1fr;
+  }
+  .header-photo {
+    height: 180px;
+  }
 }
 
 /* Horario summary bar, like "Vie – Dom · 6:30 PM a 11:00 PM". */
@@ -299,7 +438,9 @@
   gap: 10px;
   align-items: center;
 }
-.summary-bar i { color: var(--accent); }
+.summary-bar i {
+  color: var(--accent);
+}
 
 /* Dark textarea + select, scoped to the panel. */
 .panel-wrap textarea {
@@ -337,8 +478,12 @@
 }
 
 /* Cover photos: thumbnails with Portada badge, remove button, upload tile. */
-.cover-thumb { position: relative; }
-.cover-thumb img { cursor: pointer; }
+.cover-thumb {
+  position: relative;
+}
+.cover-thumb img {
+  cursor: pointer;
+}
 .cover-badge {
   position: absolute;
   left: 8px;
@@ -379,7 +524,9 @@
   font-size: 0.82rem;
   cursor: pointer;
 }
-.cover-upload i { font-size: 1.2rem; }
+.cover-upload i {
+  font-size: 1.2rem;
+}
 
 /* Price range badge on the preview cover, like "$45 – $65". */
 .preview-range {
@@ -395,7 +542,11 @@
 }
 
 /* Dish cards in Menú y precios. */
-.dish-list { display: grid; gap: 16px; margin-top: 16px; }
+.dish-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
 .dish-card {
   display: grid;
   grid-template-columns: 72px 1fr;
@@ -412,9 +563,15 @@
   object-fit: cover;
   border-radius: 10px;
 }
-.dish-fields { min-width: 0; }
-.dish-fields .field-row { grid-template-columns: 1fr 110px; }
-.dish-fields .price-field input { text-align: right; }
+.dish-fields {
+  min-width: 0;
+}
+.dish-fields .field-row {
+  grid-template-columns: 1fr 110px;
+}
+.dish-fields .price-field input {
+  text-align: right;
+}
 .dish-actions {
   display: flex;
   align-items: center;
@@ -422,7 +579,10 @@
   flex-wrap: wrap;
   margin-top: 6px;
 }
-.dish-save { min-height: 0; padding: 8px 12px; }
+.dish-save {
+  min-height: 0;
+  padding: 8px 12px;
+}
 .dish-delete {
   margin-left: auto;
   border: 0;
@@ -434,7 +594,10 @@
   gap: 6px;
   align-items: center;
 }
-.dish-new { margin-top: 16px; grid-template-columns: 1fr; }
+.dish-new {
+  margin-top: 16px;
+  grid-template-columns: 1fr;
+}
 
 /* Continuous page: tabs stay at the top while scrolling, and sections
    stop below them when jumped to. */
@@ -445,4 +608,66 @@
   background: #0f0f0f;
   padding: 10px 0;
 }
-.panel-grid .card { scroll-margin-top: 70px; }
+.panel-grid .card {
+  scroll-margin-top: 70px;
+}
+
+/* Locked field: input + pencil button, from Bootstrap Icons (bi-pencil). */
+.field-locked {
+  display: flex;
+  gap: 8px;
+}
+.field-locked input {
+  flex: 1;
+  min-width: 0;
+}
+.edit-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+  border: 1.5px solid #333;
+  border-radius: 12px;
+  background: #222;
+  color: #e8e8e8;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.edit-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* When the store is open, the form sections are blurred and locked. */
+.locked-banner {
+  background: #3a2417;
+  border: 1.5px solid var(--accent);
+  color: #ffd9c2;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-weight: 700;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 16px;
+}
+.locked-form section.card {
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Save button turns red when the store is open and locked. */
+.btn-danger {
+  background: #b3402e;
+  color: #fff;
+  width: 100%;
+  font-size: 1.02rem;
+}
+.btn-danger:hover { background: #8f2f20; }
+.btn-danger:disabled { opacity: 1; cursor: not-allowed; }
+form .btn-accent,
+form .btn-danger {
+  margin-bottom: 8px;
+}

@@ -8,82 +8,86 @@
 // one continuous page: Mi negocio, then Horario, then Envío y pago.
 // The dashboard tabs only scroll to each section, they do not swap it.
 // Props: restaurant (null when creating), onSaved (reload the dashboard).
-import { useState } from 'react';
-import { createMyRestaurant, updateMyRestaurant } from '../services/api';
-import { getCurrentLocation, reverseGeocode } from '../services/location';
-import { loadPhotos, savePhotos, readFilesAsDataUrls, MAX_PHOTOS } from '../services/photos';
-import './AuthForm.css';
+import { useState, useEffect } from "react";
+import { createMyRestaurant, updateMyRestaurant } from "../services/api";
+import { getCurrentLocation, reverseGeocode } from "../services/location";
+import {
+  loadPhotos,
+  savePhotos,
+  readFilesAsDataUrls,
+  MAX_PHOTOS,
+} from "../services/photos";
+import "./AuthForm.css";
 
 const EMPTY = {
-  name: '',
-  description: '',
-  category: 'Antojitos',
-  address: '',
-  whatsapp: '',
-  email: '',
-  opens_at: '18:30',
-  closes_at: '23:00',
-  days: 'Vie, Sáb, Dom',
-  delivery_info: 'Gratis en la colonia',
-  payment_methods: 'Efectivo, Transferencia',
+  name: "",
+  description: "",
+  category: "Antojitos",
+  address: "",
+  whatsapp: "",
+  email: "",
+  opens_at: "18:30",
+  closes_at: "23:00",
+  days: "Vie, Sáb, Dom",
+  delivery_info: "Gratis en la colonia",
+  payment_methods: "Efectivo, Transferencia",
   latitude: null,
   longitude: null,
-  location_label: '',
+  location_label: "",
   is_open: true,
 };
 
 // Days of the week, in order. key is what is saved, label is what is shown.
 const WEEK = [
-  { key: 'Lun', label: 'Lunes' },
-  { key: 'Mar', label: 'Martes' },
-  { key: 'Mié', label: 'Miércoles' },
-  { key: 'Jue', label: 'Jueves' },
-  { key: 'Vie', label: 'Viernes' },
-  { key: 'Sáb', label: 'Sábado' },
-  { key: 'Dom', label: 'Domingo' },
+  { key: "Lun", label: "Lunes" },
+  { key: "Mar", label: "Martes" },
+  { key: "Mié", label: "Miércoles" },
+  { key: "Jue", label: "Jueves" },
+  { key: "Vie", label: "Viernes" },
+  { key: "Sáb", label: "Sábado" },
+  { key: "Dom", label: "Domingo" },
 ];
 
 const CATEGORIES = [
-  'Antojitos',
-  'Tacos',
-  'Alitas',
-  'Pozole',
-  'Cemitas',
-  'Hamburguesas',
-  'Fondita',
-  'Postres',
-  'Otro',
+  "Antojitos",
+  "Tacos",
+  "Alitas",
+  "Pozole",
+  "Cemitas",
+  "Hamburguesas",
+  "Fondita",
+  "Postres",
+  "Otro",
 ];
 
 const DELIVERY_SELECT = [
-  'Gratis en la colonia',
-  'Entrega a domicilio',
-  'Recoger en tienda',
+  "Gratis en la colonia",
+  "Entrega a domicilio",
+  "Recoger en tienda",
 ];
 
-const PAYMENT_OPTIONS = [
-  'Efectivo',
-  'Tarjeta',
-  'Transferencia',
-];
+const PAYMENT_OPTIONS = ["Efectivo", "Tarjeta", "Transferencia"];
 
 // "18:30" -> "6:30 PM"
 function formatTime(t) {
-  if (!t) return '';
-  const [h, m] = t.split(':').map(Number);
-  const ampm = h >= 12 ? 'PM' : 'AM';
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
   const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${hour}:${String(m).padStart(2, '0')} ${ampm}`;
+  return `${hour}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
 // "Vie, Sáb, Dom" -> "Vie – Dom"; non-consecutive days stay as a list.
 function formatDays(text) {
-  const keys = WEEK.filter((d) => (text || '').includes(d.key)).map((d) => d.key);
-  if (keys.length === 0) return '';
+  const keys = WEEK.filter((d) => (text || "").includes(d.key)).map(
+    (d) => d.key,
+  );
+  if (keys.length === 0) return "";
   const idx = keys.map((k) => WEEK.findIndex((d) => d.key === k));
   const consecutive = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1);
-  if (consecutive && keys.length > 1) return `${keys[0]} – ${keys[keys.length - 1]}`;
-  return keys.join(', ');
+  if (consecutive && keys.length > 1)
+    return `${keys[0]} – ${keys[keys.length - 1]}`;
+  return keys.join(", ");
 }
 
 // Read saved days text, e.g. "Lun, Mar, Vie", and return the selected keys.
@@ -101,29 +105,59 @@ function parseOptions(text, options) {
 // Map an old delivery value to the single select value.
 function parseDelivery(text) {
   if (!text) return DELIVERY_SELECT[0];
-  if (text.includes('Gratis')) return 'Gratis en la colonia';
-  if (text.includes('Recoger')) return 'Recoger en tienda';
-  if (text.includes('Entrega')) return 'Entrega a domicilio';
+  if (text.includes("Gratis")) return "Gratis en la colonia";
+  if (text.includes("Recoger")) return "Recoger en tienda";
+  if (text.includes("Entrega")) return "Entrega a domicilio";
   return DELIVERY_SELECT[0];
 }
 
-export default function RestaurantForm({ restaurant, onSaved, section = 'all' }) {
+export default function RestaurantForm({
+  restaurant,
+  onSaved,
+  section = "all",
+}) {
   const isCreate = !restaurant;
+  // When the store is open ("conectada"), Mi negocio, Horario and
+  // Envío y pago are blurred and cannot be edited. Close it to edit.
+  const locked = Boolean(restaurant && restaurant.is_open);
   // Location is locked while the store is open, editable only when closed.
   const locationLocked = Boolean(restaurant && restaurant.is_open);
-  const [form, setForm] = useState(restaurant ? { ...EMPTY, ...restaurant } : EMPTY);
-  const [error, setError] = useState('');
+  const [form, setForm] = useState(
+    restaurant ? { ...EMPTY, ...restaurant } : EMPTY,
+  );
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [photos, setPhotos] = useState(() => loadPhotos(restaurant ? restaurant.id : null));
+  // Locked by default once the store exists; the pencil unlocks editing.
+  // When creating the store for the first time, they start unlocked.
+  const [editingName, setEditingName] = useState(isCreate);
+  const [editingPhone, setEditingPhone] = useState(isCreate);
+  const [editingEmail, setEditingEmail] = useState(isCreate);
+  const [photos, setPhotos] = useState(() =>
+    loadPhotos(restaurant ? restaurant.id : null),
+  );
   const [cover, setCover] = useState(0);
 
   const [selectedDays, setSelectedDays] = useState(() =>
     parseDays(restaurant ? restaurant.days : EMPTY.days),
   );
   const [selectedPayments, setSelectedPayments] = useState(() =>
-    parseOptions(restaurant ? restaurant.payment_methods : EMPTY.payment_methods, PAYMENT_OPTIONS),
+    parseOptions(
+      restaurant ? restaurant.payment_methods : EMPTY.payment_methods,
+      PAYMENT_OPTIONS,
+    ),
   );
+  // When the restaurant arrives from the server (the dashboard loads it
+  // after the form is first drawn), fill the form with the saved values
+  // instead of leaving it blank.
+  useEffect(() => {
+    if (!restaurant) return;
+    setForm({ ...EMPTY, ...restaurant });
+    setSelectedDays(parseDays(restaurant.days));
+    setSelectedPayments(
+      parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS),
+    );
+  }, [restaurant]);
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -135,8 +169,10 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
       const next = prev.includes(key)
         ? prev.filter((d) => d !== key)
         : [...prev, key];
-      const ordered = WEEK.filter((d) => next.includes(d.key)).map((d) => d.key);
-      setForm((f) => ({ ...f, days: ordered.join(', ') }));
+      const ordered = WEEK.filter((d) => next.includes(d.key)).map(
+        (d) => d.key,
+      );
+      setForm((f) => ({ ...f, days: ordered.join(", ") }));
       return ordered;
     });
   }
@@ -148,7 +184,7 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
         ? prev.filter((v) => v !== value)
         : [...prev, value];
       const ordered = PAYMENT_OPTIONS.filter((opt) => next.includes(opt));
-      setForm((f) => ({ ...f, payment_methods: ordered.join(', ') }));
+      setForm((f) => ({ ...f, payment_methods: ordered.join(", ") }));
       return ordered;
     });
   }
@@ -160,12 +196,12 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
     if (!files || files.length === 0) return;
     const urls = await readFilesAsDataUrls(files);
     setPhotos((prev) => {
-      const next = [...prev, ...urls].slice(0, MAX_PHOTOS);
+      const next = [...prev, ...urls].slice(-MAX_PHOTOS);
       savePhotos(restaurant ? restaurant.id : null, next);
       return next;
     });
     // Clear the input so the same file can be chosen again.
-    e.target.value = '';
+    e.target.value = "";
   }
 
   // Remove one photo. If it was the cover, the first one becomes the cover.
@@ -180,7 +216,7 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
 
   // Button: get the real location and fill the address from it.
   async function handleGetAddress() {
-    setError('');
+    setError("");
     setLocating(true);
     try {
       const coords = await getCurrentLocation();
@@ -201,17 +237,19 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError("");
     if (!form.latitude || !form.longitude) {
-      setError('Primero pulsa "Obtener dirección" para fijar la ubicación real de tu tienda.');
+      setError(
+        'Primero pulsa "Obtener dirección" para fijar la ubicación real de tu tienda.',
+      );
       return;
     }
     if (selectedDays.length === 0) {
-      setError('Marca al menos un día que abras.');
+      setError("Marca al menos un día que abras.");
       return;
     }
     if (selectedPayments.length === 0) {
-      setError('Marca al menos un método de pago.');
+      setError("Marca al menos un método de pago.");
       return;
     }
     setLoading(true);
@@ -232,21 +270,58 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      {(
+    <form onSubmit={handleSubmit} className={locked ? "locked-form" : ""}>
+      {locked && (
+        <p className="locked-banner">
+          <i className="bi bi-lock-fill"></i> No se podrá editar cuando se está
+          conectado. Cierra la tienda para editar.
+        </p>
+      )}
+      {
         <section className="card" id="negocio">
-          <h2><i className="bi bi-shop"></i> Mi negocio</h2>
+          <h2>
+            <i className="bi bi-shop"></i> Mi negocio
+          </h2>
           <p className="sub">Así te encuentran en el catálogo.</p>
           <div className="field-row">
             <div className="field">
               <label>Nombre del negocio</label>
-              <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} required />
+              <div className="field-locked">
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => set("name", e.target.value)}
+                  readOnly={!editingName}
+                  required
+                />
+                {!isCreate && (
+                  <button
+                    type="button"
+                    className="edit-btn"
+                    onClick={() => setEditingName(!editingName)}
+                    aria-label="Editar nombre del negocio"
+                  >
+                    <i
+                      className={
+                        editingName ? "bi bi-check-lg" : "bi bi-pencil"
+                      }
+                    ></i>
+                  </button>
+                )}
+              </div>
             </div>
             <div className="field">
               <label>Categoría</label>
-              <select value={CATEGORIES.includes(form.category) ? form.category : 'Otro'} onChange={(e) => set('category', e.target.value)}>
+              <select
+                value={
+                  CATEGORIES.includes(form.category) ? form.category : "Otro"
+                }
+                onChange={(e) => set("category", e.target.value)}
+              >
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
                 ))}
               </select>
             </div>
@@ -254,8 +329,34 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
           <div className="field-row">
             <div className="field">
               <label>WhatsApp del negocio</label>
-              <input type="text" value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="Ej. 222 123 4567" required />
-              <p className="hint">A este número llegan los pedidos del catálogo. Déjalo correcto: sin número, el cliente tiene que buscarte a mano.</p>
+              <div className="field-locked">
+                <input
+                  type="text"
+                  value={form.whatsapp}
+                  onChange={(e) => set("whatsapp", e.target.value)}
+                  placeholder="Ej. 222 123 4567"
+                  readOnly={!editingPhone}
+                  required
+                />
+                {!isCreate && (
+                  <button
+                    type="button"
+                    className="edit-btn"
+                    onClick={() => setEditingPhone(!editingPhone)}
+                    aria-label="Editar WhatsApp del negocio"
+                  >
+                    <i
+                      className={
+                        editingPhone ? "bi bi-check-lg" : "bi bi-pencil"
+                      }
+                    ></i>
+                  </button>
+                )}
+              </div>
+              <p className="hint">
+                A este número llegan los pedidos del catálogo. Déjalo correcto:
+                sin número, el cliente tiene que buscarte a mano.
+              </p>
             </div>
             <div className="field">
               <label>Dirección</label>
@@ -271,54 +372,108 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
                 onClick={handleGetAddress}
                 disabled={locating || locationLocked}
               >
-                <i className="bi bi-geo-alt-fill"></i>{' '}
-                {locating ? 'Obteniendo tu ubicación...' : 'Obtener dirección'}
+                <i className="bi bi-geo-alt-fill"></i>{" "}
+                {locating ? "Obteniendo tu ubicación..." : "Obtener dirección"}
               </button>
-              {form.location_label && <p>Zona detectada: {form.location_label}</p>}
+              {form.location_label && (
+                <p>Zona detectada: {form.location_label}</p>
+              )}
               {form.latitude && form.longitude && (
-                <p>Ubicación fijada: {form.latitude}, {form.longitude}</p>
+                <p>
+                  Ubicación fijada: {form.latitude}, {form.longitude}
+                </p>
               )}
               {locationLocked && (
-                <p>La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.</p>
+                <p>
+                  La ubicación está fijada. Solo se puede cambiar cuando la
+                  tienda está cerrada.
+                </p>
               )}
             </div>
           </div>
           <div className="field">
             <label>Descripción corta</label>
-            <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows="3" />
+            <textarea
+              value={form.description}
+              onChange={(e) => set("description", e.target.value)}
+              rows="3"
+            />
           </div>
           <div className="field">
             <label>Correo</label>
-            <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+            <div className="field-locked">
+              <input
+                type="email"
+                value={form.email}
+                onChange={(e) => set("email", e.target.value)}
+                readOnly={!editingEmail}
+              />
+              {!isCreate && (
+                <button
+                  type="button"
+                  className="edit-btn"
+                  onClick={() => setEditingEmail(!editingEmail)}
+                  aria-label="Editar correo"
+                >
+                  <i
+                    className={editingEmail ? "bi bi-check-lg" : "bi bi-pencil"}
+                  ></i>
+                </button>
+              )}
+            </div>
           </div>
           <div className="field">
             <label>Foto de portada</label>
             <div className="cover-row">
               {photos.map((src, i) => (
-                <div key={`${src.slice(0, 32)}-${i}`} className={cover === i ? 'cover-thumb on' : 'cover-thumb'}>
-                  <img src={src} alt={`Foto ${i + 1}`} onClick={() => setCover(i)} />
+                <div
+                  key={`${src.slice(0, 32)}-${i}`}
+                  className={cover === i ? "cover-thumb on" : "cover-thumb"}
+                >
+                  <img
+                    src={src}
+                    alt={`Foto ${i + 1}`}
+                    onClick={() => setCover(i)}
+                  />
                   {cover === i && <span className="cover-badge">Portada</span>}
-                  <button type="button" className="cover-remove" onClick={() => handleRemovePhoto(i)} aria-label={`Quitar foto ${i + 1}`}>
+                  <button
+                    type="button"
+                    className="cover-remove"
+                    onClick={() => handleRemovePhoto(i)}
+                    aria-label={`Quitar foto ${i + 1}`}
+                  >
                     <i className="bi bi-x"></i>
                   </button>
                 </div>
               ))}
-              {photos.length < MAX_PHOTOS && (
+              {
                 <label className="cover-upload">
                   <i className="bi bi-cloud-upload"></i>
                   <span>Subir foto</span>
-                  <input type="file" accept="image/*" multiple onChange={handleUploadPhotos} hidden />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleUploadPhotos}
+                    hidden
+                  />
                 </label>
-              )}
+              }
             </div>
-            <p className="hint">Sube hasta 3 fotos. Toca una foto para ponerla de portada. Por ahora se guardan solo en este navegador; la subida al servidor queda pendiente porque la API aún no tiene campo de foto.</p>
+            <p className="hint">
+              Sube hasta 3 fotos. Toca una foto para ponerla de portada. Por
+              ahora se guardan solo en este navegador; la subida al servidor
+              queda pendiente porque la API aún no tiene campo de foto.
+            </p>
           </div>
         </section>
-      )}
+      }
 
-      {(
+      {
         <section className="card" id="horario">
-          <h2><i className="bi bi-clock"></i> Horario</h2>
+          <h2>
+            <i className="bi bi-clock"></i> Horario
+          </h2>
           <p className="sub">Los días y horas en que normalmente abres.</p>
           <div className="field">
             <label>Días que abres</label>
@@ -329,7 +484,7 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
                   <button
                     key={d.key}
                     type="button"
-                    className={isOpen ? 'day-btn on' : 'day-btn'}
+                    className={isOpen ? "day-btn on" : "day-btn"}
                     onClick={() => toggleDay(d.key)}
                     aria-pressed={isOpen}
                   >
@@ -338,38 +493,66 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
                 );
               })}
             </div>
-            {selectedDays.length === 0 && <p>Marca al menos un día que abras.</p>}
+            {selectedDays.length === 0 && (
+              <p>Marca al menos un día que abras.</p>
+            )}
           </div>
           <div className="field-row">
             <div className="field">
               <label>Abres a las</label>
-              <input type="time" value={form.opens_at} onChange={(e) => set('opens_at', e.target.value)} required />
+              <input
+                type="time"
+                value={form.opens_at}
+                onChange={(e) => set("opens_at", e.target.value)}
+                required
+              />
             </div>
             <div className="field">
               <label>Cierras a las</label>
-              <input type="time" value={form.closes_at} onChange={(e) => set('closes_at', e.target.value)} required />
+              <input
+                type="time"
+                value={form.closes_at}
+                onChange={(e) => set("closes_at", e.target.value)}
+                required
+              />
             </div>
           </div>
-          <p className="summary-bar"><i className="bi bi-clock"></i> {formatDays(form.days)} · {formatTime(form.opens_at)} a {formatTime(form.closes_at)}</p>
+          <p className="summary-bar">
+            <i className="bi bi-clock"></i> {formatDays(form.days)} ·{" "}
+            {formatTime(form.opens_at)} a {formatTime(form.closes_at)}
+          </p>
           <div className="field">
             <label>
-              <input type="checkbox" checked={form.is_open} onChange={(e) => set('is_open', e.target.checked)} />
-              {' '}Tienda abierta
+              <input
+                type="checkbox"
+                checked={form.is_open}
+                onChange={(e) => set("is_open", e.target.checked)}
+              />{" "}
+              Tienda abierta
             </label>
-            {!form.is_open && <p>Si la cierras, se desconecta y podrás cambiar su ubicación.</p>}
+            {!form.is_open && (
+              <p>Si la cierras, se desconecta y podrás cambiar su ubicación.</p>
+            )}
           </div>
         </section>
-      )}
+      }
 
-      {(
+      {
         <section className="card" id="envio">
-          <h2><i className="bi bi-bicycle"></i> Envío y pago</h2>
+          <h2>
+            <i className="bi bi-bicycle"></i> Envío y pago
+          </h2>
           <p className="sub">Lo que el cliente ve antes de pedirte.</p>
           <div className="field">
             <label>Envío a domicilio</label>
-            <select value={parseDelivery(form.delivery_info)} onChange={(e) => set('delivery_info', e.target.value)}>
+            <select
+              value={parseDelivery(form.delivery_info)}
+              onChange={(e) => set("delivery_info", e.target.value)}
+            >
               {DELIVERY_SELECT.map((opt) => (
-                <option key={opt} value={opt}>{opt}</option>
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
               ))}
             </select>
           </div>
@@ -382,23 +565,40 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
                   <button
                     key={opt}
                     type="button"
-                    className={isOn ? 'pay-btn on' : 'pay-btn'}
+                    className={isOn ? "pay-btn on" : "pay-btn"}
                     onClick={() => togglePayment(opt)}
                     aria-pressed={isOn}
                   >
-                    <i className={isOn ? 'bi bi-check-circle-fill' : 'bi bi-circle'}></i> {opt}
+                    <i
+                      className={
+                        isOn ? "bi bi-check-circle-fill" : "bi bi-circle"
+                      }
+                    ></i>{" "}
+                    {opt}
                   </button>
                 );
               })}
             </div>
-            {selectedPayments.length === 0 && <p>Marca al menos un método de pago.</p>}
+            {selectedPayments.length === 0 && (
+              <p>Marca al menos un método de pago.</p>
+            )}
           </div>
         </section>
-      )}
+      }
 
       {error && <p className="form-error show">{error}</p>}
-      <button type="submit" className="btn btn-accent" disabled={loading}>
-        {loading ? 'Guardando...' : isCreate ? 'Crear mi tienda' : 'Guardar cambios'}
+      <button
+        type="submit"
+        className={locked ? "btn btn-danger" : "btn btn-accent"}
+        disabled={loading || locked}
+      >
+        {locked
+          ? "Desconéctate para editar tu tienda"
+          : loading
+            ? "Guardando..."
+            : isCreate
+              ? "Crear mi tienda"
+              : "Guardar cambios"}
       </button>
     </form>
   );
