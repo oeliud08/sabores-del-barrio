@@ -34,7 +34,20 @@ function formatTime(t) {
   return `${hour}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
-function Preview({ restaurant, menu, cover }) {
+function Preview({ restaurant, menu, photos }) {
+  const slides = photos && photos.length > 0 ? photos : [COVER];
+  const [active, setActive] = useState(0);
+
+  // Crossfade: advance one photo every 5 seconds, only when there is more than one.
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const timer = setInterval(
+      () => setActive((a) => (a + 1) % slides.length),
+      5000,
+    );
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
   if (!restaurant) return null;
   const prices = menu
     .map((i) => Number(i.price))
@@ -49,7 +62,35 @@ function Preview({ restaurant, menu, cover }) {
     <div>
       <div className="preview-card">
         <div className="preview-cover">
-          <img src={cover || COVER} alt={restaurant.name} />
+          <div className="carousel slide carousel-fade preview-carousel">
+            <div className="carousel-inner">
+              {slides.map((src, i) => (
+                <div
+                  key={i}
+                  className={`carousel-item ${i === active ? "active" : ""}`}
+                >
+                  <img
+                    className="preview-photo"
+                    src={src}
+                    alt={restaurant.name}
+                  />
+                </div>
+              ))}
+            </div>
+            {slides.length > 1 && (
+              <div className="carousel-dots">
+                {slides.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className={i === active ? "dot active" : "dot"}
+                    onClick={() => setActive(i)}
+                    aria-label={`Foto ${i + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
           {range && <span className="preview-range">{range}</span>}
           <span
             className={restaurant.is_open ? "preview-open" : "preview-closed"}
@@ -295,7 +336,7 @@ export default function Dashboard({ onLogout }) {
               Así lo ven los clientes en el catálogo
             </p>
             {restaurant ? (
-              <Preview restaurant={restaurant} menu={menu} cover={cover} />
+              <Preview restaurant={restaurant} menu={menu} photos={loadPhotos(restaurant.id)} />
             ) : (
               <p className="sub">
                 Tu vista previa aparecerá aquí cuando crees tu tienda.

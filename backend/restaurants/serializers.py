@@ -24,10 +24,25 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = [
-            'id', 'owner', 'name', 'description', 'category',
-            'address', 'latitude', 'longitude', 'location_label',
-            'whatsapp', 'email', 'opens_at', 'closes_at',
-            'days', 'delivery_info', 'payment_methods', 'is_open',
-            'created_at', 'menu_items',
-        ]
+        'id',
+        'owner',
+        'name',
+        'description',
+        'category',
+        'address',
+        'latitude',
+        'longitude',
+        'location_label',
+        'photos',
+        'whatsapp',
+        'email',
+        'opens_at',
+        'closes_at',
+        'days',
+        'delivery_info',
+        'payment_methods',
+        'is_open',
+        'created_at',
+        'menu_items',
+    ]
         read_only_fields = ['owner', 'created_at']

@@ -671,3 +671,40 @@ form .btn-accent,
 form .btn-danger {
   margin-bottom: 8px;
 }
+
+/* Bootstrap-style crossfade (.carousel-fade) for the preview photos:
+   the active photo fades in, the rest fade out. The 5 s step is driven
+   by the Preview component's interval. */
+.preview-carousel { position: relative; }
+.preview-carousel .carousel-inner { position: relative; }
+.preview-carousel .carousel-item {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.preview-carousel .carousel-item.active {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+}
+.preview-carousel .carousel-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+.preview-carousel .carousel-dots .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  padding: 0;
+}
+.preview-carousel .carousel-dots .dot.active { background: #fff; }

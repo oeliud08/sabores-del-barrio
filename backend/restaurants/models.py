@@ -18,6 +18,10 @@ class Restaurant(models.Model):
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     location_label = models.CharField(max_length=100, blank=True)
+    # Cover photos as a list of image data URLs, sent inside the
+    # restaurant JSON. Single source of truth: the client and the panel
+    # both read them from the API, no localStorage copies.
+    photos = models.JSONField(default=list, blank=True)
     whatsapp = models.CharField(max_length=20)
     email = models.EmailField(blank=True)
     opens_at = models.TimeField()
