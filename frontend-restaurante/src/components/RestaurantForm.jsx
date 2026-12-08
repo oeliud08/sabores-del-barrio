@@ -16,6 +16,7 @@ import {
   savePhotos,
   readFilesAsDataUrls,
   MAX_PHOTOS,
+  SAMPLE_PHOTOS,
 } from "../services/photos";
 import "./AuthForm.css";
 
@@ -150,14 +151,24 @@ export default function RestaurantForm({
   // When the restaurant arrives from the server (the dashboard loads it
   // after the form is first drawn), fill the form with the saved values
   // instead of leaving it blank.
+  // When the store arrives, load its saved photos. If the store has no
+  // saved photos yet but photos were uploaded before creating it (key
+  // 'new'), move them to the store's key instead of showing the samples.
   useEffect(() => {
-    if (!restaurant) return;
-    setForm({ ...EMPTY, ...restaurant });
-    setSelectedDays(parseDays(restaurant.days));
-    setSelectedPayments(
-      parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS),
+    if (!restaurant?.id) return;
+    const savedForStore = localStorage.getItem(
+      `sabores_photos_${restaurant.id}`,
     );
-  }, [restaurant]);
+    if (!savedForStore) {
+      const uploadedBefore = loadPhotos("new");
+      const hasRealUpload = uploadedBefore.some(
+        (p) => !SAMPLE_PHOTOS.includes(p),
+      );
+      if (hasRealUpload) savePhotos(restaurant.id, uploadedBefore);
+    }
+    setPhotos(loadPhotos(restaurant.id));
+    setCover(0);
+  }, [restaurant?.id]);
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -256,6 +267,9 @@ export default function RestaurantForm({
     try {
       // Photos stay in the browser for now; the API has no photo field yet.
       savePhotos(restaurant ? restaurant.id : null, photos);
+      // Photos live only in this browser for now (the API has no photo field
+      // yet), so saving the form must also save the photos under the store's key.
+      savePhotos(restaurant?.id || "new", photos);
       if (isCreate) {
         await createMyRestaurant(form);
       } else {
