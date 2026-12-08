@@ -5,7 +5,7 @@
 // "Así lo ven los clientes en el catálogo", built from the saved restaurant + menu.
 // No demo data: the preview shows only the owner's own saved restaurant.
 import { useEffect, useState } from "react";
-import { getMyRestaurant, getMyMenu, updateMyRestaurant, logout } from "../services/api";
+import { getMyRestaurant, getMyMenu, setMyRestaurantOpen, logout } from "../services/api";
 import RestaurantForm from "../components/RestaurantForm";
 import { loadPhotos, SAMPLE_PHOTOS } from "../services/photos";
 import MenuEditor from "../components/MenuEditor";
@@ -119,13 +119,23 @@ export default function Dashboard({ onLogout }) {
     loadRestaurant();
   }, []);
 
+  const [toggling, setToggling] = useState(false);
+
+  // Open/close switch: PATCH only is_open, update the UI at once,
+  // and roll back if the server rejects it.
   async function handleToggleOpen() {
-    if (!restaurant) return;
+    if (!restaurant || toggling) return;
+    const next = !restaurant.is_open;
+    setToggling(true);
+    setRestaurant((r) => (r ? { ...r, is_open: next } : r));
     try {
-      await updateMyRestaurant({ ...restaurant, is_open: !restaurant.is_open });
+      await setMyRestaurantOpen(next);
       loadRestaurant();
     } catch (err) {
+      setRestaurant((r) => (r ? { ...r, is_open: !next } : r));
       setStatus(err.message);
+    } finally {
+      setToggling(false);
     }
   }
 
@@ -171,6 +181,7 @@ export default function Dashboard({ onLogout }) {
                   type="button"
                   className={restaurant.is_open ? "switch on" : "switch"}
                   onClick={handleToggleOpen}
+                  disabled={toggling}
                   aria-pressed={restaurant.is_open}
                   aria-label="Abrir o cerrar la tienda"
                 >

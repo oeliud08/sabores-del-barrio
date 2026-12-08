@@ -53,11 +53,22 @@ class MyRestaurantView(generics.RetrieveUpdateAPIView):
     # while the store is open. Location can only change when closed.
     def update(self, request, *args, **kwargs):
         restaurant = self.get_object()
-        if restaurant.is_open and ('latitude' in request.data or 'longitude' in request.data):
-            return Response(
-                {'error': 'La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        # Block only a REAL location change while the store is open.
+        # Sending the same coordinates back is not a change: the dashboard
+        # toggle and the edit form both send the full restaurant, and that
+        # used to fail with 400 every time the owner tried to close.
+        if restaurant.is_open:
+            for field in ('latitude', 'longitude'):
+                if field in request.data and request.data[field] not in (None, ''):
+                    try:
+                        changed = float(request.data[field]) != float(getattr(restaurant, field) or 0)
+                    except (TypeError, ValueError):
+                        changed = True
+                    if changed:
+                        return Response(
+                            {'error': 'La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.'},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
         return super().update(request, *args, **kwargs)
 
 

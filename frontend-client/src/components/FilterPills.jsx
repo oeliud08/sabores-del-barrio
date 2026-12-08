@@ -1,8 +1,9 @@
 import './FilterPills.css'
 
-// FilterPills component: category chips and the "only open" toggle.
-// Props: categories, category, onCategoryChange, onlyOpen, onOnlyOpenChange.
-export default function FilterPills({ categories, category, onCategoryChange, onlyOpen, onOnlyOpenChange }) {
+// FilterPills component: category chips.
+// The catalog only shows open restaurants, so there is no "only open" chip.
+// Props: categories, category, onCategoryChange.
+export default function FilterPills({ categories, category, onCategoryChange }) {
   return (
     <div className="filters-bar">
       <div className="wrap">
@@ -17,13 +18,6 @@ export default function FilterPills({ categories, category, onCategoryChange, on
               {cat}
             </button>
           ))}
-          <button
-            type="button"
-            className={`chip chip-open ${onlyOpen ? 'active' : ''}`}
-            onClick={() => onOnlyOpenChange(!onlyOpen)}
-          >
-            ● Solo abiertos
-          </button>
         </div>
       </div>
     </div>
