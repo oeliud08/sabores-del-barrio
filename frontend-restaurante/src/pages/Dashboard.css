@@ -435,3 +435,14 @@
   align-items: center;
 }
 .dish-new { margin-top: 16px; grid-template-columns: 1fr; }
+
+/* Continuous page: tabs stay at the top while scrolling, and sections
+   stop below them when jumped to. */
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #0f0f0f;
+  padding: 10px 0;
+}
+.panel-grid .card { scroll-margin-top: 70px; }

@@ -84,7 +84,14 @@ export default function Dashboard({ onLogout }) {
   const [restaurant, setRestaurant] = useState(null);
   const [menu, setMenu] = useState([]);
   const [status, setStatus] = useState("Cargando tu restaurante...");
-  const [tab, setTab] = useState("negocio");
+  // Tabs are only navigation: they scroll to the section, they do not swap it.
+  // The page is continuous: Mi negocio, Horario, Envío y pago, Menú y precios.
+  const [activeTab, setActiveTab] = useState("negocio");
+
+  function scrollToTab(id) {
+    setActiveTab(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   const [cover, setCover] = useState(COVER);
 
   function loadMenu() {
@@ -184,8 +191,8 @@ export default function Dashboard({ onLogout }) {
               <button
                 key={t.id}
                 type="button"
-                className={tab === t.id ? "tab active" : "tab"}
-                onClick={() => setTab(t.id)}
+                className={activeTab === t.id ? "tab active" : "tab"}
+                onClick={() => scrollToTab(t.id)}
               >
                 {t.label}
               </button>
@@ -195,16 +202,14 @@ export default function Dashboard({ onLogout }) {
 
         <div className="panel-grid">
           <div>
-            {tab === "menu" && restaurant ? (
-              <section className="card">
+            <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} />
+            {restaurant ? (
+              <section className="card" id="menu">
                 <h2><i className="bi bi-card-list"></i> Menú y precios</h2>
                 <p className="sub">Agrega, edita y marca agotados tus platillos.</p>
                 <MenuEditor menu={menu} onChanged={loadMenu} />
               </section>
             ) : (
-              <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} section={restaurant ? tab : "negocio"} />
-            )}
-            {!restaurant && (
               <p className="sub">Crea tu tienda para poder agregar platillos.</p>
             )}
           </div>

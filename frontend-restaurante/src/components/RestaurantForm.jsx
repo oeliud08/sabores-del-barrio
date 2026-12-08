@@ -4,8 +4,9 @@
 // - Days are a Mon-Sun panel. Delivery is one select, payments are pills.
 // - Cover photos: up to 3, uploaded from the device (see services/photos.js).
 //   The API has no photo field yet, so they are saved in the browser only.
-// - section prop: "negocio" | "horario" | "envio" | "all".
-//   The dashboard shows one section per tab; "all" shows every section.
+// All sections are always rendered, one after another, so the panel is
+// one continuous page: Mi negocio, then Horario, then Envío y pago.
+// The dashboard tabs only scroll to each section, they do not swap it.
 // Props: restaurant (null when creating), onSaved (reload the dashboard).
 import { useState } from 'react';
 import { createMyRestaurant, updateMyRestaurant } from '../services/api';
@@ -124,8 +125,6 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
     parseOptions(restaurant ? restaurant.payment_methods : EMPTY.payment_methods, PAYMENT_OPTIONS),
   );
 
-  const show = (name) => section === 'all' || section === name;
-
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
   }
@@ -234,8 +233,8 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
 
   return (
     <form onSubmit={handleSubmit}>
-      {show('negocio') && (
-        <section className="card">
+      {(
+        <section className="card" id="negocio">
           <h2><i className="bi bi-shop"></i> Mi negocio</h2>
           <p className="sub">Así te encuentran en el catálogo.</p>
           <div className="field-row">
@@ -317,8 +316,8 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
         </section>
       )}
 
-      {show('horario') && (
-        <section className="card">
+      {(
+        <section className="card" id="horario">
           <h2><i className="bi bi-clock"></i> Horario</h2>
           <p className="sub">Los días y horas en que normalmente abres.</p>
           <div className="field">
@@ -362,8 +361,8 @@ export default function RestaurantForm({ restaurant, onSaved, section = 'all' })
         </section>
       )}
 
-      {show('envio') && (
-        <section className="card">
+      {(
+        <section className="card" id="envio">
           <h2><i className="bi bi-bicycle"></i> Envío y pago</h2>
           <p className="sub">Lo que el cliente ve antes de pedirte.</p>
           <div className="field">
