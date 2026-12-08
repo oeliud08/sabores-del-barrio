@@ -1,6 +1,8 @@
-// Login page with the reference brand panel on the left.
-// Register opens as a modal (floating window), not as a new page.
-// No demo account box: demo data is sample only and is not used.
+// Login page: dark two-column design from the reference screenshot.
+// Left: food photo panel with brand, headline, checklist and WhatsApp note.
+// Right: dark login card, email login, register opens as a modal.
+// No demo account box: Doña Mary is sample data only, not a real restaurant,
+// and those demo credentials do not exist.
 import { useState } from 'react';
 import LoginForm from '../components/LoginForm';
 import RegisterForm from '../components/RegisterForm';
@@ -20,8 +22,16 @@ export default function Login({ onSuccess }) {
             <div className="brand-sub">Panel de restaurantes · Col. San José y Privadas</div>
           </div>
         </div>
-        <h1>Tu menú, actualizado por ti. Sin repetir mensajes todos los días.</h1>
-        <p className="lead">Entra con la cuenta de tu negocio y deja tu menú listo una sola vez. La comunidad lo consulta en el catálogo cuando tiene hambre.</p>
+        <div className="brand-bottom">
+          <h1>Tu menú, actualizado por ti. Sin repetir mensajes todos los días.</h1>
+          <p className="lead">Entra con la cuenta de tu negocio y deja tu menú listo una sola vez. La comunidad lo consulta en el catálogo cuando tiene hambre.</p>
+          <ul className="brand-checks">
+            <li><i className="bi bi-check-circle-fill"></i> Edita tus platillos y precios cuando cambien, en segundos.</li>
+            <li><i className="bi bi-check-circle-fill"></i> Marca abierto o cerrado, y agotado cuando algo se termina.</li>
+            <li><i className="bi bi-check-circle-fill"></i> Cambia tu horario, el envío y las formas de pago.</li>
+          </ul>
+          <p className="wa-note"><i className="bi bi-whatsapp"></i> Aquí no recibes pedidos. El cliente pide desde el catálogo y el pedido llega directo a tu WhatsApp, como siempre.</p>
+        </div>
       </section>
       <div className="login-side">
         <div className="login-card">

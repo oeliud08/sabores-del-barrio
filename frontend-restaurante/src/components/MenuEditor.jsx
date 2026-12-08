@@ -1,4 +1,7 @@
-// MenuEditor: add, edit, mark sold out / daily special, and delete dishes.
+// MenuEditor: one card per dish, like the reference design.
+// Each card has its own photo thumbnail, name, price, optional description,
+// an "Agotado hoy" switch that saves at once, and a "Quitar" button.
+// A new-dish card at the end adds a platillo. Saving a card sends it to the API.
 // Props: menu (array from getMyMenu), onChanged (reload the menu in Dashboard).
 import { useState } from 'react';
 import { createMenuItem, updateMenuItem, deleteMenuItem } from '../services/api';
@@ -6,9 +9,104 @@ import './AuthForm.css';
 
 const EMPTY = { name: '', description: '', price: '', is_daily_special: false, is_available: true, is_sold_out: false };
 
+const DISH_PHOTOS = [
+  'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=200&q=80',
+  'https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=200&q=80',
+  'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=200&q=80',
+];
+
+// One editable dish card.
+function DishCard({ item, index, onChanged, onError }) {
+  const [form, setForm] = useState({
+    name: item.name,
+    description: item.description || '',
+    price: String(item.price),
+    is_daily_special: item.is_daily_special,
+    is_available: item.is_available,
+    is_sold_out: item.is_sold_out,
+  });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState('');
+
+  function set(field, value) {
+    setForm((f) => ({ ...f, [field]: value }));
+    setSaved('');
+  }
+
+  async function save(data) {
+    setSaving(true);
+    try {
+      const price = data && data.price !== undefined ? data.price : form.price;
+      await updateMenuItem(item.id, { ...form, ...data, price: Number(price) });
+      setSaved('Guardado');
+      onChanged();
+    } catch (err) {
+      onError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Sold-out switch: saves immediately, so the catalog shows it at once.
+  async function handleToggleSoldOut() {
+    const next = !form.is_sold_out;
+    setForm((f) => ({ ...f, is_sold_out: next }));
+    await save({ is_sold_out: next });
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`¿Quitar "${item.name}" del menú?`)) return;
+    try {
+      await deleteMenuItem(item.id);
+      onChanged();
+    } catch (err) {
+      onError(err.message);
+    }
+  }
+
+  return (
+    <div className="dish-card">
+      <img className="dish-photo" src={DISH_PHOTOS[index % DISH_PHOTOS.length]} alt={item.name} />
+      <div className="dish-fields">
+        <div className="field-row">
+          <div className="field">
+            <label>Platillo</label>
+            <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} />
+          </div>
+          <div className="field price-field">
+            <label>Precio</label>
+            <input type="number" min="0" step="0.01" value={form.price} onChange={(e) => set('price', e.target.value)} />
+          </div>
+        </div>
+        <div className="field">
+          <label>Descripción (opcional)</label>
+          <input type="text" value={form.description} onChange={(e) => set('description', e.target.value)} />
+        </div>
+        <div className="dish-actions">
+          <button
+            type="button"
+            className={form.is_sold_out ? 'switch on' : 'switch'}
+            onClick={handleToggleSoldOut}
+            aria-pressed={form.is_sold_out}
+            aria-label="Agotado hoy"
+          >
+            <span />
+          </button>
+          <span>Agotado hoy</span>
+          <button type="button" className="btn btn-ghost dish-save" onClick={() => save()} disabled={saving}>
+            {saving ? 'Guardando...' : saved || 'Guardar'}
+          </button>
+          <button type="button" className="dish-delete" onClick={handleDelete}>
+            <i className="bi bi-trash"></i> Quitar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function MenuEditor({ menu, onChanged }) {
   const [form, setForm] = useState(EMPTY);
-  const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -16,37 +114,13 @@ export default function MenuEditor({ menu, onChanged }) {
     setForm((f) => ({ ...f, [field]: value }));
   }
 
-  function startEdit(item) {
-    setEditingId(item.id);
-    setForm({
-      name: item.name,
-      description: item.description || '',
-      price: String(item.price),
-      is_daily_special: item.is_daily_special,
-      is_available: item.is_available,
-      is_sold_out: item.is_sold_out,
-    });
-    setError('');
-  }
-
-  function cancelEdit() {
-    setEditingId(null);
-    setForm(EMPTY);
-    setError('');
-  }
-
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const data = { ...form, price: Number(form.price) };
-      if (editingId) {
-        await updateMenuItem(editingId, data);
-      } else {
-        await createMenuItem(data);
-      }
-      cancelEdit();
+      await createMenuItem({ ...form, price: Number(form.price) });
+      setForm(EMPTY);
       onChanged();
     } catch (err) {
       setError(err.message);
@@ -55,84 +129,44 @@ export default function MenuEditor({ menu, onChanged }) {
     }
   }
 
-  async function handleToggleSoldOut(item) {
-    try {
-      await updateMenuItem(item.id, { ...item, is_sold_out: !item.is_sold_out });
-      onChanged();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  async function handleDelete(item) {
-    if (!window.confirm(`¿Borrar "${item.name}" del menú?`)) return;
-    try {
-      await deleteMenuItem(item.id);
-      onChanged();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
   return (
     <div>
-      <form onSubmit={handleSubmit}>
-        <div className="field">
-          <label>Nombre del platillo</label>
-          <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} required />
-        </div>
-        <div className="field">
-          <label>Descripción</label>
-          <input type="text" value={form.description} onChange={(e) => set('description', e.target.value)} />
-        </div>
-        <div className="field">
-          <label>Precio (MXN)</label>
-          <input type="number" min="0" step="0.01" value={form.price} onChange={(e) => set('price', e.target.value)} required />
-        </div>
-        <div className="field">
-          <label>
-            <input type="checkbox" checked={form.is_daily_special} onChange={(e) => set('is_daily_special', e.target.checked)} />
-            {' '}Especial del día
-          </label>
-        </div>
-        <div className="field">
-          <label>
-            <input type="checkbox" checked={form.is_sold_out} onChange={(e) => set('is_sold_out', e.target.checked)} />
-            {' '}Agotado
-          </label>
-        </div>
-        {error && <p className="form-error show">{error}</p>}
-        <button type="submit" className="btn btn-accent" disabled={loading}>
-          {loading ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Agregar platillo'}
-        </button>
-        {editingId && (
-          <button type="button" className="btn btn-ghost" onClick={cancelEdit}>
-            Cancelar edición
-          </button>
-        )}
-      </form>
-
-      <ul>
-        {menu.map((item) => (
-          <li key={item.id}>
-            <strong>{item.name}</strong> — ${item.price}
-            {item.is_daily_special && ' · Especial del día'}
-            {item.is_sold_out && ' · Agotado'}
-            <div>
-              <button type="button" className="btn btn-ghost" onClick={() => startEdit(item)}>
-                Editar
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => handleToggleSoldOut(item)}>
-                {item.is_sold_out ? 'Disponible' : 'Agotado'}
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => handleDelete(item)}>
-                Borrar
-              </button>
-            </div>
-          </li>
+      <p className="sub">Revisa que cada precio sea el tuyo de hoy: lo que pongas aquí es lo que el cliente ve en el catálogo.</p>
+      <div className="dish-list">
+        {menu.map((item, i) => (
+          <DishCard key={item.id} item={item} index={i} onChanged={onChanged} onError={setError} />
         ))}
-        {menu.length === 0 && <li>Aún no tienes platillos.</li>}
-      </ul>
+        {menu.length === 0 && <p>Aún no tienes platillos.</p>}
+      </div>
+
+      <form onSubmit={handleSubmit} className="dish-card dish-new">
+        <div className="dish-fields">
+          <div className="field-row">
+            <div className="field">
+              <label>Platillo nuevo</label>
+              <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} required />
+            </div>
+            <div className="field price-field">
+              <label>Precio</label>
+              <input type="number" min="0" step="0.01" value={form.price} onChange={(e) => set('price', e.target.value)} required />
+            </div>
+          </div>
+          <div className="field">
+            <label>Descripción (opcional)</label>
+            <input type="text" value={form.description} onChange={(e) => set('description', e.target.value)} />
+          </div>
+          <div className="field">
+            <label>
+              <input type="checkbox" checked={form.is_daily_special} onChange={(e) => set('is_daily_special', e.target.checked)} />
+              {' '}Especial del día
+            </label>
+          </div>
+          {error && <p className="form-error show">{error}</p>}
+          <button type="submit" className="btn btn-accent" disabled={loading}>
+            {loading ? 'Guardando...' : 'Agregar platillo'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

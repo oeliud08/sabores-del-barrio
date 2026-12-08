@@ -1,12 +1,17 @@
 // RestaurantForm: create or edit the owner's restaurant.
 // - Address is NOT typed by hand. Tap "Obtener dirección", the browser
 //   gives the real location, and Nominatim fills address, zone and coords.
-// - Days, delivery and payments are checkbox panels, not text fields.
-//   They are saved as comma-joined text in the same backend fields.
+// - Days are a Mon-Sun panel. Delivery is one select, payments are pills.
+// - Cover photos: up to 3, uploaded from the device (see services/photos.js).
+//   The API has no photo field yet, so they are saved in the browser only.
+// All sections are always rendered, one after another, so the panel is
+// one continuous page: Mi negocio, then Horario, then Envío y pago.
+// The dashboard tabs only scroll to each section, they do not swap it.
 // Props: restaurant (null when creating), onSaved (reload the dashboard).
 import { useState } from 'react';
 import { createMyRestaurant, updateMyRestaurant } from '../services/api';
 import { getCurrentLocation, reverseGeocode } from '../services/location';
+import { loadPhotos, savePhotos, readFilesAsDataUrls, MAX_PHOTOS } from '../services/photos';
 import './AuthForm.css';
 
 const EMPTY = {
@@ -19,7 +24,7 @@ const EMPTY = {
   opens_at: '18:30',
   closes_at: '23:00',
   days: 'Vie, Sáb, Dom',
-  delivery_info: 'Entrega a domicilio',
+  delivery_info: 'Gratis en la colonia',
   payment_methods: 'Efectivo, Transferencia',
   latitude: null,
   longitude: null,
@@ -38,10 +43,22 @@ const WEEK = [
   { key: 'Dom', label: 'Domingo' },
 ];
 
-const DELIVERY_OPTIONS = [
+const CATEGORIES = [
+  'Antojitos',
+  'Tacos',
+  'Alitas',
+  'Pozole',
+  'Cemitas',
+  'Hamburguesas',
+  'Fondita',
+  'Postres',
+  'Otro',
+];
+
+const DELIVERY_SELECT = [
+  'Gratis en la colonia',
   'Entrega a domicilio',
   'Recoger en tienda',
-  'Envío gratis en colonia',
 ];
 
 const PAYMENT_OPTIONS = [
@@ -49,6 +66,25 @@ const PAYMENT_OPTIONS = [
   'Tarjeta',
   'Transferencia',
 ];
+
+// "18:30" -> "6:30 PM"
+function formatTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+// "Vie, Sáb, Dom" -> "Vie – Dom"; non-consecutive days stay as a list.
+function formatDays(text) {
+  const keys = WEEK.filter((d) => (text || '').includes(d.key)).map((d) => d.key);
+  if (keys.length === 0) return '';
+  const idx = keys.map((k) => WEEK.findIndex((d) => d.key === k));
+  const consecutive = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1);
+  if (consecutive && keys.length > 1) return `${keys[0]} – ${keys[keys.length - 1]}`;
+  return keys.join(', ');
+}
 
 // Read saved days text, e.g. "Lun, Mar, Vie", and return the selected keys.
 function parseDays(text) {
@@ -62,7 +98,16 @@ function parseOptions(text, options) {
   return options.filter((opt) => text.includes(opt));
 }
 
-export default function RestaurantForm({ restaurant, onSaved }) {
+// Map an old delivery value to the single select value.
+function parseDelivery(text) {
+  if (!text) return DELIVERY_SELECT[0];
+  if (text.includes('Gratis')) return 'Gratis en la colonia';
+  if (text.includes('Recoger')) return 'Recoger en tienda';
+  if (text.includes('Entrega')) return 'Entrega a domicilio';
+  return DELIVERY_SELECT[0];
+}
+
+export default function RestaurantForm({ restaurant, onSaved, section = 'all' }) {
   const isCreate = !restaurant;
   // Location is locked while the store is open, editable only when closed.
   const locationLocked = Boolean(restaurant && restaurant.is_open);
@@ -70,12 +115,11 @@ export default function RestaurantForm({ restaurant, onSaved }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [photos, setPhotos] = useState(() => loadPhotos(restaurant ? restaurant.id : null));
+  const [cover, setCover] = useState(0);
 
   const [selectedDays, setSelectedDays] = useState(() =>
     parseDays(restaurant ? restaurant.days : EMPTY.days),
-  );
-  const [selectedDelivery, setSelectedDelivery] = useState(() =>
-    parseOptions(restaurant ? restaurant.delivery_info : EMPTY.delivery_info, DELIVERY_OPTIONS),
   );
   const [selectedPayments, setSelectedPayments] = useState(() =>
     parseOptions(restaurant ? restaurant.payment_methods : EMPTY.payment_methods, PAYMENT_OPTIONS),
@@ -97,15 +141,41 @@ export default function RestaurantForm({ restaurant, onSaved }) {
     });
   }
 
-  // Generic toggle for delivery / payments panels.
-  function toggleOption(value, selected, setSelected, field) {
-    const next = selected.includes(value)
-      ? selected.filter((v) => v !== value)
-      : [...selected, value];
-    const options = field === 'delivery_info' ? DELIVERY_OPTIONS : PAYMENT_OPTIONS;
-    const ordered = options.filter((opt) => next.includes(opt));
-    setSelected(ordered);
-    setForm((f) => ({ ...f, [field]: ordered.join(', ') }));
+  // Toggle one payment method.
+  function togglePayment(value) {
+    setSelectedPayments((prev) => {
+      const next = prev.includes(value)
+        ? prev.filter((v) => v !== value)
+        : [...prev, value];
+      const ordered = PAYMENT_OPTIONS.filter((opt) => next.includes(opt));
+      setForm((f) => ({ ...f, payment_methods: ordered.join(', ') }));
+      return ordered;
+    });
+  }
+
+  // Upload up to 3 photos from the device. New photos are added after the
+  // ones already there, and the list is cut to 3.
+  async function handleUploadPhotos(e) {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    const urls = await readFilesAsDataUrls(files);
+    setPhotos((prev) => {
+      const next = [...prev, ...urls].slice(0, MAX_PHOTOS);
+      savePhotos(restaurant ? restaurant.id : null, next);
+      return next;
+    });
+    // Clear the input so the same file can be chosen again.
+    e.target.value = '';
+  }
+
+  // Remove one photo. If it was the cover, the first one becomes the cover.
+  function handleRemovePhoto(index) {
+    setPhotos((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      savePhotos(restaurant ? restaurant.id : null, next);
+      setCover((c) => (index <= c ? Math.max(0, c - 1) : c));
+      return next;
+    });
   }
 
   // Button: get the real location and fill the address from it.
@@ -121,7 +191,7 @@ export default function RestaurantForm({ restaurant, onSaved }) {
         latitude: Number(Number(place.latitude).toFixed(6)),
         longitude: Number(Number(place.longitude).toFixed(6)),
         location_label: place.label,
-    }));
+      }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -140,16 +210,14 @@ export default function RestaurantForm({ restaurant, onSaved }) {
       setError('Marca al menos un día que abras.');
       return;
     }
-    if (selectedDelivery.length === 0) {
-      setError('Marca al menos una forma de entrega.');
-      return;
-    }
     if (selectedPayments.length === 0) {
       setError('Marca al menos un método de pago.');
       return;
     }
     setLoading(true);
     try {
+      // Photos stay in the browser for now; the API has no photo field yet.
+      savePhotos(restaurant ? restaurant.id : null, photos);
       if (isCreate) {
         await createMyRestaurant(form);
       } else {
@@ -165,137 +233,168 @@ export default function RestaurantForm({ restaurant, onSaved }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="field">
-        <label>Nombre de la tienda</label>
-        <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} required />
-      </div>
-
-      <div className="field">
-        <label>Descripción</label>
-        <input type="text" value={form.description} onChange={(e) => set('description', e.target.value)} />
-      </div>
-
-      <div className="field">
-        <label>Categoría</label>
-        <input type="text" value={form.category} onChange={(e) => set('category', e.target.value)} required />
-      </div>
-
-      <div className="field">
-        <label>Dirección</label>
-        <input
-          type="text"
-          value={form.address}
-          readOnly
-          placeholder="Pulsa Obtener dirección para llenarla desde tu ubicación real"
-        />
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={handleGetAddress}
-          disabled={locating || locationLocked}
-        >
-          <i className="bi bi-geo-alt-fill"></i>{' '}
-          {locating ? 'Obteniendo tu ubicación...' : 'Obtener dirección'}
-        </button>
-        {form.location_label && <p>Zona detectada: {form.location_label}</p>}
-        {form.latitude && form.longitude && (
-          <p>Ubicación fijada: {form.latitude}, {form.longitude}</p>
-        )}
-        {locationLocked && (
-          <p>La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.</p>
-        )}
-      </div>
-
-      <div className="field">
-        <label>WhatsApp</label>
-        <input type="text" value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} required />
-      </div>
-
-      <div className="field">
-        <label>Correo</label>
-        <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
-      </div>
-
-      <div className="field">
-        <label>Abre a las</label>
-        <input type="time" value={form.opens_at} onChange={(e) => set('opens_at', e.target.value)} required />
-      </div>
-
-      <div className="field">
-        <label>Cierra a las</label>
-        <input type="time" value={form.closes_at} onChange={(e) => set('closes_at', e.target.value)} required />
-      </div>
-
-      <div className="field">
-        <label>Días que abre</label>
-        <div className="days-panel">
-          {WEEK.map((d) => {
-            const isOpen = selectedDays.includes(d.key);
-            return (
+      {(
+        <section className="card" id="negocio">
+          <h2><i className="bi bi-shop"></i> Mi negocio</h2>
+          <p className="sub">Así te encuentran en el catálogo.</p>
+          <div className="field-row">
+            <div className="field">
+              <label>Nombre del negocio</label>
+              <input type="text" value={form.name} onChange={(e) => set('name', e.target.value)} required />
+            </div>
+            <div className="field">
+              <label>Categoría</label>
+              <select value={CATEGORIES.includes(form.category) ? form.category : 'Otro'} onChange={(e) => set('category', e.target.value)}>
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="field-row">
+            <div className="field">
+              <label>WhatsApp del negocio</label>
+              <input type="text" value={form.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="Ej. 222 123 4567" required />
+              <p className="hint">A este número llegan los pedidos del catálogo. Déjalo correcto: sin número, el cliente tiene que buscarte a mano.</p>
+            </div>
+            <div className="field">
+              <label>Dirección</label>
+              <input
+                type="text"
+                value={form.address}
+                readOnly
+                placeholder="Pulsa Obtener dirección para llenarla desde tu ubicación real"
+              />
               <button
-                key={d.key}
                 type="button"
-                className={isOpen ? 'day-btn on' : 'day-btn'}
-                onClick={() => toggleDay(d.key)}
-                aria-pressed={isOpen}
+                className="btn btn-ghost"
+                onClick={handleGetAddress}
+                disabled={locating || locationLocked}
               >
-                {d.label}
+                <i className="bi bi-geo-alt-fill"></i>{' '}
+                {locating ? 'Obteniendo tu ubicación...' : 'Obtener dirección'}
               </button>
-            );
-          })}
-        </div>
-        {selectedDays.length === 0 && <p>Marca al menos un día que abras.</p>}
-      </div>
+              {form.location_label && <p>Zona detectada: {form.location_label}</p>}
+              {form.latitude && form.longitude && (
+                <p>Ubicación fijada: {form.latitude}, {form.longitude}</p>
+              )}
+              {locationLocked && (
+                <p>La ubicación está fijada. Solo se puede cambiar cuando la tienda está cerrada.</p>
+              )}
+            </div>
+          </div>
+          <div className="field">
+            <label>Descripción corta</label>
+            <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows="3" />
+          </div>
+          <div className="field">
+            <label>Correo</label>
+            <input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+          </div>
+          <div className="field">
+            <label>Foto de portada</label>
+            <div className="cover-row">
+              {photos.map((src, i) => (
+                <div key={`${src.slice(0, 32)}-${i}`} className={cover === i ? 'cover-thumb on' : 'cover-thumb'}>
+                  <img src={src} alt={`Foto ${i + 1}`} onClick={() => setCover(i)} />
+                  {cover === i && <span className="cover-badge">Portada</span>}
+                  <button type="button" className="cover-remove" onClick={() => handleRemovePhoto(i)} aria-label={`Quitar foto ${i + 1}`}>
+                    <i className="bi bi-x"></i>
+                  </button>
+                </div>
+              ))}
+              {photos.length < MAX_PHOTOS && (
+                <label className="cover-upload">
+                  <i className="bi bi-cloud-upload"></i>
+                  <span>Subir foto</span>
+                  <input type="file" accept="image/*" multiple onChange={handleUploadPhotos} hidden />
+                </label>
+              )}
+            </div>
+            <p className="hint">Sube hasta 3 fotos. Toca una foto para ponerla de portada. Por ahora se guardan solo en este navegador; la subida al servidor queda pendiente porque la API aún no tiene campo de foto.</p>
+          </div>
+        </section>
+      )}
 
-      <div className="field">
-        <label>Envío</label>
-        <div className="days-panel">
-          {DELIVERY_OPTIONS.map((opt) => {
-            const isOn = selectedDelivery.includes(opt);
-            return (
-              <button
-                key={opt}
-                type="button"
-                className={isOn ? 'day-btn on' : 'day-btn'}
-                onClick={() => toggleOption(opt, selectedDelivery, setSelectedDelivery, 'delivery_info')}
-                aria-pressed={isOn}
-              >
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-        {selectedDelivery.length === 0 && <p>Marca al menos una forma de entrega.</p>}
-      </div>
+      {(
+        <section className="card" id="horario">
+          <h2><i className="bi bi-clock"></i> Horario</h2>
+          <p className="sub">Los días y horas en que normalmente abres.</p>
+          <div className="field">
+            <label>Días que abres</label>
+            <div className="days-panel">
+              {WEEK.map((d) => {
+                const isOpen = selectedDays.includes(d.key);
+                return (
+                  <button
+                    key={d.key}
+                    type="button"
+                    className={isOpen ? 'day-btn on' : 'day-btn'}
+                    onClick={() => toggleDay(d.key)}
+                    aria-pressed={isOpen}
+                  >
+                    {d.label}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedDays.length === 0 && <p>Marca al menos un día que abras.</p>}
+          </div>
+          <div className="field-row">
+            <div className="field">
+              <label>Abres a las</label>
+              <input type="time" value={form.opens_at} onChange={(e) => set('opens_at', e.target.value)} required />
+            </div>
+            <div className="field">
+              <label>Cierras a las</label>
+              <input type="time" value={form.closes_at} onChange={(e) => set('closes_at', e.target.value)} required />
+            </div>
+          </div>
+          <p className="summary-bar"><i className="bi bi-clock"></i> {formatDays(form.days)} · {formatTime(form.opens_at)} a {formatTime(form.closes_at)}</p>
+          <div className="field">
+            <label>
+              <input type="checkbox" checked={form.is_open} onChange={(e) => set('is_open', e.target.checked)} />
+              {' '}Tienda abierta
+            </label>
+            {!form.is_open && <p>Si la cierras, se desconecta y podrás cambiar su ubicación.</p>}
+          </div>
+        </section>
+      )}
 
-      <div className="field">
-        <label>Pagos que aceptas</label>
-        <div className="days-panel">
-          {PAYMENT_OPTIONS.map((opt) => {
-            const isOn = selectedPayments.includes(opt);
-            return (
-              <button
-                key={opt}
-                type="button"
-                className={isOn ? 'day-btn on' : 'day-btn'}
-                onClick={() => toggleOption(opt, selectedPayments, setSelectedPayments, 'payment_methods')}
-                aria-pressed={isOn}
-              >
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-        {selectedPayments.length === 0 && <p>Marca al menos un método de pago.</p>}
-      </div>
-
-      <div className="field">
-        <label>
-          <input type="checkbox" checked={form.is_open} onChange={(e) => set('is_open', e.target.checked)} />
-          {' '}Tienda abierta
-        </label>
-        {!form.is_open && <p>Si la cierras, se desconecta y podrás cambiar su ubicación.</p>}
-      </div>
+      {(
+        <section className="card" id="envio">
+          <h2><i className="bi bi-bicycle"></i> Envío y pago</h2>
+          <p className="sub">Lo que el cliente ve antes de pedirte.</p>
+          <div className="field">
+            <label>Envío a domicilio</label>
+            <select value={parseDelivery(form.delivery_info)} onChange={(e) => set('delivery_info', e.target.value)}>
+              {DELIVERY_SELECT.map((opt) => (
+                <option key={opt} value={opt}>{opt}</option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label>Formas de pago que aceptas</label>
+            <div className="days-panel">
+              {PAYMENT_OPTIONS.map((opt) => {
+                const isOn = selectedPayments.includes(opt);
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    className={isOn ? 'pay-btn on' : 'pay-btn'}
+                    onClick={() => togglePayment(opt)}
+                    aria-pressed={isOn}
+                  >
+                    <i className={isOn ? 'bi bi-check-circle-fill' : 'bi bi-circle'}></i> {opt}
+                  </button>
+                );
+              })}
+            </div>
+            {selectedPayments.length === 0 && <p>Marca al menos un método de pago.</p>}
+          </div>
+        </section>
+      )}
 
       {error && <p className="form-error show">{error}</p>}
       <button type="submit" className="btn btn-accent" disabled={loading}>
