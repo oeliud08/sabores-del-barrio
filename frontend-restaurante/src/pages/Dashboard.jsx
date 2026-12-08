@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { getMyRestaurant, getMyMenu, updateMyRestaurant, logout } from "../services/api";
 import RestaurantForm from "../components/RestaurantForm";
+import { loadPhotos, SAMPLE_PHOTOS } from "../services/photos";
 import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
 
@@ -17,7 +18,7 @@ const TABS = [
   { id: "menu", label: "Menú y precios" },
 ];
 
-const COVER = "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80";
+const COVER = SAMPLE_PHOTOS[0];
 
 // "18:30" -> "6:30 PM"
 function formatTime(t) {
@@ -28,15 +29,18 @@ function formatTime(t) {
   return `${hour}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
-function Preview({ restaurant, menu }) {
+function Preview({ restaurant, menu, cover }) {
   if (!restaurant) return null;
+  const prices = menu.map((i) => Number(i.price)).filter((n) => !Number.isNaN(n));
+  const range = prices.length > 0 ? `$${Math.min(...prices)} – $${Math.max(...prices)}` : "";
   const message = `Hola ${restaurant.name}, quiero hacer un pedido.`;
   const waLink = `https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(message)}`;
   return (
     <div>
       <div className="preview-card">
         <div className="preview-cover">
-          <img src={COVER} alt={restaurant.name} />
+          <img src={cover || COVER} alt={restaurant.name} />
+          {range && <span className="preview-range">{range}</span>}
           <span className={restaurant.is_open ? "preview-open" : "preview-closed"}>
             {restaurant.is_open ? "Abierto ahora" : "Cerrado ahora"}
           </span>
@@ -81,6 +85,7 @@ export default function Dashboard({ onLogout }) {
   const [menu, setMenu] = useState([]);
   const [status, setStatus] = useState("Cargando tu restaurante...");
   const [tab, setTab] = useState("negocio");
+  const [cover, setCover] = useState(COVER);
 
   function loadMenu() {
     getMyMenu()
@@ -92,6 +97,7 @@ export default function Dashboard({ onLogout }) {
     getMyRestaurant()
       .then((data) => {
         setRestaurant(data);
+        setCover(loadPhotos(data.id)[0] || COVER);
         setStatus("");
         loadMenu();
       })
@@ -148,7 +154,7 @@ export default function Dashboard({ onLogout }) {
 
         {restaurant && (
           <section className="card header-card">
-            <img className="header-photo" src={COVER} alt={restaurant.name} />
+            <img className="header-photo" src={cover} alt={restaurant.name} />
             <div className="header-info">
               <div className="preview-cat">{restaurant.category}</div>
               <h1>{restaurant.name}</h1>
@@ -206,7 +212,7 @@ export default function Dashboard({ onLogout }) {
           <aside>
             <p className="preview-title">Así lo ven los clientes en el catálogo</p>
             {restaurant ? (
-              <Preview restaurant={restaurant} menu={menu} />
+              <Preview restaurant={restaurant} menu={menu} cover={cover} />
             ) : (
               <p className="sub">Tu vista previa aparecerá aquí cuando crees tu tienda.</p>
             )}
