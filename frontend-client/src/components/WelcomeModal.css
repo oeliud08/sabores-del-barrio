@@ -1,0 +1,103 @@
+/* Welcome modal: dark card matching the catalog, green accent. */
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.welcome-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: #262019;
+  color: #f4f4f1;
+  border-radius: 18px;
+  padding: 32px 24px 24px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.welcome-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f4f1;
+  cursor: pointer;
+}
+.welcome-mark {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #1faa55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #fff;
+}
+.welcome-card h2 {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
+.welcome-lead {
+  font-size: 1.05rem;
+  margin: 0 0 8px;
+}
+.welcome-card p { color: #d8d2c7; }
+.btn-welcome {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: none;
+  border-radius: 999px;
+  background: #1faa55;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-welcome:hover { background: #178a44; }
+.welcome-steps {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.welcome-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.welcome-steps li i {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(31, 170, 85, 0.18);
+  color: #1faa55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.welcome-steps li strong { display: block; color: #f4f4f1; }
+.welcome-steps li span { color: #d8d2c7; font-size: 0.95rem; }
+.welcome-dots { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+.welcome-dots .dot {
+  width: 8px;
+  height: 8px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  padding: 0;
+}
+.welcome-dots .dot.active { background: #1faa55; }

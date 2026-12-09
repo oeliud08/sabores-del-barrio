@@ -14,6 +14,7 @@ import RestaurantCard from "../components/RestaurantCard";
 import RestaurantDetail from "../components/RestaurantDetail";
 import LocationModal from "../components/LocationModal";
 import "./Catalog.css";
+import WelcomeModal from "../components/WelcomeModal";
 
 // Catalog page: loads restaurants and composes the components.
 // It owns the state. The components only show what they receive.
@@ -36,7 +37,9 @@ export default function Catalog() {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [locationDenied, setLocationDenied] = useState(false);
   const watchIdRef = useRef(null);
-
+  const [showWelcome, setShowWelcome] = useState(
+    () => !localStorage.getItem("sabores_bienvenida_vista"),
+  );
   // Start real-time tracking and keep the label updated on every move.
   const startWatching = () => {
     if (watchIdRef.current != null) return;
@@ -225,6 +228,7 @@ export default function Catalog() {
         onAllow={handleAllowLocation}
         onClose={() => setShowLocationModal(false)}
       />
+      <WelcomeModal open={showWelcome} onClose={() => setShowWelcome(false)} />
     </div>
   );
 }

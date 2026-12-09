@@ -278,3 +278,22 @@
   object-fit: cover;
   display: block;
 }
+
+/* Friendly scrollbar for the detail sheet: rounded, green like the design. */
+.sheet {
+  scrollbar-width: thin;
+  scrollbar-color: #1faa55 transparent;
+}
+.sheet::-webkit-scrollbar {
+  width: 8px;
+}
+.sheet::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sheet::-webkit-scrollbar-thumb {
+  background: #1faa55;
+  border-radius: 999px;
+}
+.sheet::-webkit-scrollbar-thumb:hover {
+  background: #178a44;
+}
