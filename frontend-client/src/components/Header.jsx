@@ -42,7 +42,7 @@ export default function Header({ count, search, onSearchChange, locationLabel, i
             <span className="locales-pill">
               <strong>{count}</strong> locales
             </span>
-            <a className="btn-join" href="../sabores-del-barrio-restaurantes/">
+            <a className="btn-join" href="http://localhost:5173/">
               Sumar mi negocio
             </a>
             <button

@@ -1,32 +1,47 @@
+import { use } from "react";
 import "./RestaurantCard.css";
+import { useState, useEffect } from "react";
 
-// RestaurantCard component: one restaurant in the grid.
-// Props: restaurant, onClick (opens the detail view).
 export default function RestaurantCard({ restaurant, onClick, distance }) {
   const prices = restaurant.menu_items.map((item) => Number(item.price));
   const minPrice = prices.length ? Math.min(...prices) : null;
   const maxPrice = prices.length ? Math.max(...prices) : null;
-
+  const slides = restaurant.photos || []
+  const [active, setActive] = useState(0)
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
   );
   const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
-  const cover = (restaurant.photos && restaurant.photos[0]) || 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80';
+  
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const timer = setInterval(
+      () => setActive((a) => (a + 1) % slides.length),
+      5000
+    );
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
   return (
     <article className="card" onClick={onClick}>
       <div className="card-photo">
-        {restaurant.name.charAt(0)}
-        <span
-          className={`badge-open ${restaurant.is_open ? "is-open" : "is-closed"}`}
-        >
-          ● {restaurant.is_open ? "Abierto" : "Cerrado"}
-        </span>
-        {minPrice !== null && (
-          <span className="badge-price">
-            ${minPrice} – ${maxPrice}
-          </span>
-        )}
+        <div className="carousel slide carousel-fade card-carousel">
+          <div className="carousel-inner">
+            {slides.map((src, i) => (
+              <div
+                key={i}
+                className={`carousel-item ${i === active ? "active" : ""}`}
+              >
+                <img
+                  src={src}
+                  className="card-photo-img"
+                  alt={restaurant.name}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="card-body">
         <div className="card-row">
