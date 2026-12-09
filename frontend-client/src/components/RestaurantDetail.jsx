@@ -1,10 +1,22 @@
 import "./RestaurantDetail.css";
+import { useState, useEffect } from "react";
 
 // RestaurantDetail component: detail card when a restaurant is clicked.
 // Props: restaurant (null means closed), onClose.
 export default function RestaurantDetail({ restaurant, onClose }) {
   if (!restaurant) return null;
+  const slides = (restaurant.photos && restaurant.photos.length > 0)
+    ? restaurant.photos
+    :['https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80']
+  
+  const [active, setActive] = useState(0)
 
+  //Crossfade: will change photo every 5 seconds
+  useEffect(() =>{
+    if (slides.length <= 1) return;
+    const timer = setInterval(() => setActive((a) => (a + 1) % slides.length), 5000)
+    return () => clearInterval(timer);
+  }, [slides.length])
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
@@ -15,6 +27,15 @@ export default function RestaurantDetail({ restaurant, onClose }) {
     <div className="overlay" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-photo">
+          <div className="carousel slide carousel-fade detail-carousel">
+            <div className="carousel-inner">
+              {slides.map((src, i) => (
+                <div key={i}className={`carousel-item ${i == active ? 'active' : ''}`}>
+                  <img src={src} className="detail-photo" alt={restaurant.name}></img>
+                </div>
+              ))}
+            </div>
+          </div>
           <div className="sheet-badges">
             <span
               className={`detail-badge-open ${restaurant.is_open ? "is-open" : "is-closed"}`}

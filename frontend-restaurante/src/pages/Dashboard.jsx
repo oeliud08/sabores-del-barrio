@@ -69,11 +69,36 @@ function Preview({ restaurant, menu, photos }) {
                   key={i}
                   className={`carousel-item ${i === active ? "active" : ""}`}
                 >
-                  <img
-                    className="preview-photo"
-                    src={src}
-                    alt={restaurant.name}
-                  />
+                  {/* Carrusel de fotos */}
+                  <div className="carousel slide carousel-fade preview-carousel">
+                    <div className="carousel-inner">
+                      {slides.map((src, i) => (
+                        <div
+                          key={i}
+                          className={`carousel-item ${i == active ? "active" : ""}`}
+                        >
+                          <img
+                            className="preview-photo"
+                            src={src}
+                            alt={restaurant.name}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    {slides.lenght > 1 && (
+                      <div className="carousel-dots">
+                        {slides.map((_, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            className={i === active ? "dot active" : "dot"}
+                            onClick={() => setActive(i)}
+                            aria-label={`Foto ${i + 1}`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -336,7 +361,11 @@ export default function Dashboard({ onLogout }) {
               Así lo ven los clientes en el catálogo
             </p>
             {restaurant ? (
-              <Preview restaurant={restaurant} menu={menu} photos={loadPhotos(restaurant.id)} />
+              <Preview
+                restaurant={restaurant}
+                menu={menu}
+                photos={restaurant.photos}
+              />
             ) : (
               <p className="sub">
                 Tu vista previa aparecerá aquí cuando crees tu tienda.

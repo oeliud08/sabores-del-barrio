@@ -12,6 +12,7 @@ export default function RestaurantCard({ restaurant, onClick, distance }) {
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
   );
   const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
+  const cover = (restaurant.photos && restaurant.photos[0]) || 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80';
   return (
     <article className="card" onClick={onClick}>
       <div className="card-photo">

@@ -37,13 +37,9 @@ export function savePhotos(restaurantId, photos) {
   }
 }
 
-// Read image files (File objects) as data URLs, so they can be previewed
-// and saved in localStorage without a backend upload yet.
 // Read image files as data URLs, downscaled to max 800 px wide (JPEG,
-// quality 0.8), so they fit in localStorage (~5 MB quota). A full-size
-// phone photo as a data URL is several MB and setItem throws
-// QuotaExceededError, so it looked saved in the session and vanished
-// on reload.
+// quality 0.8), so the restaurant JSON stays small. A full-size phone
+// photo as a data URL is several MB.
 export function readFilesAsDataUrls(files) {
   const list = Array.from(files || []).filter((f) => f.type.startsWith('image/'));
   return Promise.all(
