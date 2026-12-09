@@ -12,7 +12,11 @@
 .welcome-card {
   position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 640px;
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background: #262019;
   color: #f4f4f1;
   border-radius: 18px;
@@ -52,7 +56,9 @@
   font-size: 1.05rem;
   margin: 0 0 8px;
 }
-.welcome-card p { color: #d8d2c7; }
+.welcome-card p {
+  color: #d8d2c7;
+}
 .btn-welcome {
   width: 100%;
   margin-top: 20px;
@@ -65,7 +71,9 @@
   font-weight: 600;
   cursor: pointer;
 }
-.btn-welcome:hover { background: #178a44; }
+.btn-welcome:hover {
+  background: #178a44;
+}
 .welcome-steps {
   list-style: none;
   margin: 20px 0 0;
@@ -75,7 +83,11 @@
   flex-direction: column;
   gap: 16px;
 }
-.welcome-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.welcome-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
 .welcome-steps li i {
   flex-shrink: 0;
   width: 40px;
@@ -88,9 +100,20 @@
   justify-content: center;
   font-size: 18px;
 }
-.welcome-steps li strong { display: block; color: #f4f4f1; }
-.welcome-steps li span { color: #d8d2c7; font-size: 0.95rem; }
-.welcome-dots { display: flex; gap: 8px; justify-content: center; margin-top: 20px; }
+.welcome-steps li strong {
+  display: block;
+  color: #f4f4f1;
+}
+.welcome-steps li span {
+  color: #d8d2c7;
+  font-size: 0.95rem;
+}
+.welcome-dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 20px;
+}
 .welcome-dots .dot {
   width: 8px;
   height: 8px;
@@ -100,4 +123,6 @@
   cursor: pointer;
   padding: 0;
 }
-.welcome-dots .dot.active { background: #1faa55; }
+.welcome-dots .dot.active {
+  background: #1faa55;
+}

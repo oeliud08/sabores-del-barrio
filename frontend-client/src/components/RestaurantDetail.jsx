@@ -5,18 +5,64 @@ import { useState, useEffect } from "react";
 // Props: restaurant (null means closed), onClose.
 export default function RestaurantDetail({ restaurant, onClose }) {
   if (!restaurant) return null;
-  const slides = (restaurant.photos && restaurant.photos.length > 0)
-    ? restaurant.photos
-    :['https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80']
-  
-  const [active, setActive] = useState(0)
+  const slides =
+    restaurant.photos && restaurant.photos.length > 0
+      ? restaurant.photos
+      : [
+          "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80",
+        ];
+
+  const [active, setActive] = useState(0);
+  const [quantities, setQuantities] = useState({});
+
+  useEffect(() => {
+    setQuantities({}); // resetea cantidades al cambiar de restaurante
+  }, [restaurant?.id]);
+
+  const changeQty = (id, delta) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [id]: Math.max(0, (prev[id] || 0) + delta),
+    }));
+  };
+
+  const menu = restaurant.menu_items || [];
+  const totalItems = menu.reduce(
+    (sum, item) => sum + (quantities[item.id] || 0),
+    0,
+  );
+  const totalPrice = menu.reduce(
+    (sum, item) => sum + (quantities[item.id] || 0) * Number(item.price),
+    0,
+  );
+  // Whatsapp message with the selected products
+  // quantity and total
+  const buildWhatsAppMessage = () => {
+    const lines = menu
+      .filter((item) => (quantities[item.id] || 0) > 0)
+      .map(
+        (item) =>
+          `• ${quantities[item.id]}x ${item.name} — $${(quantities[item.id] * Number(item.price)).toFixed(2)}`,
+      );
+    if (lines.length === 0) {
+      return `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`;
+    }
+    return (
+      `Hola ${restaurant.name}, me gustaría ordenar estos productos:\n\n` +
+      lines.join("\n") +
+      `\n\nTotal: $${totalPrice.toFixed(2)}\n\nPedido desde Sabores del Barrio.`
+    );
+  };
 
   //Crossfade: will change photo every 5 seconds
-  useEffect(() =>{
+  useEffect(() => {
     if (slides.length <= 1) return;
-    const timer = setInterval(() => setActive((a) => (a + 1) % slides.length), 5000)
+    const timer = setInterval(
+      () => setActive((a) => (a + 1) % slides.length),
+      5000,
+    );
     return () => clearInterval(timer);
-  }, [slides.length])
+  }, [slides.length]);
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
@@ -30,8 +76,15 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           <div className="carousel slide carousel-fade detail-carousel">
             <div className="carousel-inner">
               {slides.map((src, i) => (
-                <div key={i}className={`carousel-item ${i == active ? 'active' : ''}`}>
-                  <img src={src} className="detail-photo" alt={restaurant.name}></img>
+                <div
+                  key={i}
+                  className={`carousel-item ${i == active ? "active" : ""}`}
+                >
+                  <img
+                    src={src}
+                    className="detail-photo"
+                    alt={restaurant.name}
+                  ></img>
                 </div>
               ))}
             </div>
@@ -49,7 +102,9 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           </button>
           <div className="sheet-title">
             <h2>{restaurant.name}</h2>
-            <p><i className="bi bi-geo-alt-fill"></i> {restaurant.address}</p>
+            <p>
+              <i className="bi bi-geo-alt-fill"></i> {restaurant.address}
+            </p>
           </div>
         </div>
 
@@ -57,7 +112,9 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           <p className="sheet-desc">{restaurant.description}</p>
 
           <div className="info-box">
-            <div className="ic"><i className="bi bi-clock"></i></div>
+            <div className="ic">
+              <i className="bi bi-clock"></i>
+            </div>
             <div>
               <h4>Horario</h4>
               <p>
@@ -73,7 +130,9 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           </div>
 
           <div className="info-box">
-            <div className="ic"><i className="bi bi-bicycle"></i></div>
+            <div className="ic">
+              <i className="bi bi-bicycle"></i>
+            </div>
             <div>
               <h4>Entrega y pago</h4>
               <p>
@@ -83,19 +142,51 @@ export default function RestaurantDetail({ restaurant, onClose }) {
           </div>
 
           <div className="menu-head">
-            <h3><i className="bi bi-card-list"></i> MENÚ DESTACADO</h3>
+            <h3>
+              <i className="bi bi-card-list"></i> MENÚ DESTACADO
+            </h3>
             <span>Precios en MXN</span>
           </div>
           <ul className="menu-list">
             {restaurant.menu_items.map((item) => (
               <li key={item.id}>
-                <span className="menu-name">
-                  {item.name}
-                  {item.is_daily_special ? " · Menú del día" : ""}
-                  {item.is_sold_out ? " (Agotado)" : ""}
-                </span>
-                <span className="dots" />
-                <span className="price">${item.price}</span>
+                <div className="menu-row">
+                  <div className="menu-info">
+                    <strong>
+                      {item.name}
+                      {item.is_daily_special ? " · Menú del día" : ""}
+                      {item.is_sold_out ? " (Agotado)" : ""}
+                    </strong>
+                    <span>${Number(item.price).toFixed(2)}</span>
+                  </div>
+                  {item.is_sold_out ? (
+                    <span className="soldout-pill">Agotado</span>
+                  ) : (
+                    item.is_available && (
+                      <div className="qty-stepper">
+                        <button
+                          type="button"
+                          className="qty-btn"
+                          onClick={() => changeQty(item.id, -1)}
+                          aria-label="Quitar uno"
+                        >
+                          −
+                        </button>
+                        <strong className="qty-count">
+                          {quantities[item.id] || 0}
+                        </strong>
+                        <button
+                          type="button"
+                          className="qty-btn qty-plus"
+                          onClick={() => changeQty(item.id, 1)}
+                          aria-label="Agregar uno"
+                        >
+                          +
+                        </button>
+                      </div>
+                    )
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -103,13 +194,12 @@ export default function RestaurantDetail({ restaurant, onClose }) {
 
         <div className="sheet-foot">
           <a
-            className="btn-wa-big"
-            href={whatsappUrl}
+            className="btn-wa"
+            href={`https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(buildWhatsAppMessage())}`}
             target="_blank"
             rel="noreferrer"
           >
-            <i className="bi bi-whatsapp"></i>
-            Hacer pedido por WhatsApp
+            <i className="bi bi-whatsapp"></i> Hacer pedido por WhatsApp
           </a>
           <small>
             El pedido y el pago se arreglan directo con {restaurant.name}.

@@ -297,3 +297,75 @@
 .sheet::-webkit-scrollbar-thumb:hover {
   background: #178a44;
 }
+
+/* Quantity stepper on each menu row. */
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #f4f4f1;
+  font-size: 16px;
+  cursor: pointer;
+}
+.qty-btn.qty-plus {
+  border: none;
+  background: #1faa55;
+  color: #fff;
+}
+.qty-count {
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Order summary shown above the WhatsApp button. */
+.order-summary {
+  background: rgba(31, 170, 85, 0.14);
+  border: 1px solid rgba(31, 170, 85, 0.4);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+.order-row {
+  display: flex;
+  justify-content: space-between;
+}
+.order-row + .order-row { margin-top: 6px; }
+.order-total {
+  color: #1faa55;
+  font-size: 1.1rem;
+}
+
+/* Menu row: name and price stacked on the left, stepper or pill on the right. */
+.menu-list li {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
+}
+.menu-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.menu-info {
+  display: flex;
+  flex-direction: column;
+}
+.menu-info span {
+  color: #a99f8f;
+  font-size: 0.95rem;
+}
+.soldout-pill {
+  font-size: 0.85rem;
+  color: #d8d2c7;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 6px 14px;
+}

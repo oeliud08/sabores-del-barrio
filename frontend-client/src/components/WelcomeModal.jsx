@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./WelcomeModal.css";
 
-export default function WelcomeModal({ open, close }) {
+export default function WelcomeModal({ open, onClose }) {
   const [step, setStep] = useState(0);
 
   if (!open) return null;
@@ -9,8 +9,8 @@ export default function WelcomeModal({ open, close }) {
   const finish = () => {
     //With this code the page will remember if
     //client already saw it and will not beeing displayed again
-    localStorage.setItem("sabores_bienvenida_visita", "1");
-    onclose();
+    localStorage.setItem("sabores_bienvenida_vista", "1");
+    onClose();
   };
 
   return (
@@ -36,7 +36,7 @@ export default function WelcomeModal({ open, close }) {
               en un solo lugar, sin mensajes repetidos.
             </p>
             <p>
-              Aquí ves los menús de los negocios de Col. San José y Privadas, y
+              Aquí ves los menús de los negocios de tu colonia, y
               pides directo por WhatsApp.
             </p>
             <button
@@ -57,8 +57,7 @@ export default function WelcomeModal({ open, close }) {
                 <div>
                   <strong>Activa tu ubicación</strong>
                   <span>
-                    Vemos solo los negocios abiertos cerca de ti, a menos de 15
-                    km.
+                    Vemos solo los negocios abiertos cerca de ti.
                   </span>
                 </div>
               </li>
