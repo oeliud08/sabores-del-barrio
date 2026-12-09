@@ -35,10 +35,7 @@ export default function Catalog() {
   );
   const [location, setLocation] = useState(null);
   const [showLocationModal, setShowLocationModal] = useState(false);
-<<<<<<< HEAD
   const [locationDenied, setLocationDenied] = useState(false);
-=======
->>>>>>> 962925d43046764c594fa670ca4bab2949830ccc
   const watchIdRef = useRef(null);
   const [showWelcome, setShowWelcome] = useState(
     () => !localStorage.getItem("sabores_bienvenida_vista"),
@@ -59,38 +56,27 @@ export default function Catalog() {
       const pos = await getCurrentLocation();
       setLocation({ lat: pos.lat, lon: pos.lon });
       setLocationLabel(pos.label);
-<<<<<<< HEAD
       setLocationDenied(false);
-=======
->>>>>>> 962925d43046764c594fa670ca4bab2949830ccc
       startWatching();
     } catch (err) {
       // err.code 1 = user denied the browser prompt.
       if (err.code === 1) {
-<<<<<<< HEAD
         setLocationDenied(true);
-=======
->>>>>>> 962925d43046764c594fa670ca4bab2949830ccc
         setShowLocationModal(true);
       }
     }
   };
 
   // On load: if we already have permission, track silently.
-  // If not, show the blocking modal explaining why we need it.
+  // If not, show our modal explaining why we need it.
   useEffect(() => {
     getPermissionState().then((state) => {
       if (state === "granted") {
         startWatching();
-<<<<<<< HEAD
       } else if (state === "denied") {
         setLocationDenied(true);
         setShowLocationModal(true);
       } else {
-=======
-      } else {
-        // No location, no access: show the blocking modal.
->>>>>>> 962925d43046764c594fa670ca4bab2949830ccc
         setShowLocationModal(true);
       }
     });
@@ -185,7 +171,6 @@ export default function Catalog() {
 
   return (
     <div>
-<<<<<<< HEAD
       <Header
         count={restaurants.length}
         search={search}
@@ -231,66 +216,17 @@ export default function Catalog() {
           </div>
         )}
       </main>
-=======
-      {location !== null && (
-        <>
-          <Header
-            count={restaurants.length}
-            search={search}
-            onSearchChange={setSearch}
-            locationLabel={locationLabel}
-            isLocated={location !== null}
-            onRequestLocation={() => setShowLocationModal(true)}
-          />
-          <FilterPills
-            categories={categories}
-            category={category}
-            onCategoryChange={setCategory}
-          />
-          <main className="wrap">
-            <div className="section-head">
-              <div>
-                <h2>Todos los negocios de la comunidad</h2>
-                <p>
-                  Toca cualquier tarjeta para ver su menú completo o envía WhatsApp
-                  directo.
-                </p>
-              </div>
-              <span className="count">
-                {sorted.length} de {restaurants.length} negocios
-              </span>
-            </div>
 
-            <div className="grid">
-              {sorted.map((restaurant) => (
-                <RestaurantCard
-                  key={restaurant.id}
-                  restaurant={restaurant}
-                  distance={restaurant.distance}
-                  onClick={() => setSelected(restaurant)}
-                />
-              ))}
-            </div>
-
-            {sorted.length === 0 && (
-              <div className="empty">
-                <h3>Nada con ese antojo por aquí</h3>
-                <p>No encontramos negocios con esa búsqueda o filtro.</p>
-              </div>
-            )}
-          </main>
->>>>>>> 962925d43046764c594fa670ca4bab2949830ccc
-
-          <RestaurantDetail
-            restaurant={selected}
-            onClose={() => setSelected(null)}
-          />
-        </>
-      )}
+      <RestaurantDetail
+        restaurant={selected}
+        onClose={() => setSelected(null)}
+      />
 
       <LocationModal
         open={showLocationModal}
+        denied={locationDenied}
         onAllow={handleAllowLocation}
+        onClose={() => setShowLocationModal(false)}
       />
       <WelcomeModal open={showWelcome} onClose={() => setShowWelcome(false)} />
     </div>
