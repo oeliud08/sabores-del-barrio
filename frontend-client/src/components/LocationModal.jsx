@@ -28,7 +28,7 @@ export default function LocationModal({ open, onAllow }) {
           </li>
           <li>
             <strong>Elige “Permitir”</strong>
-            <span>Y recarga la página. Así solo vemos los negocios abiertos a menos de 15 km de ti.</span>
+            <span>Y recarga la página. Así solo vemos los negocios abiertos cerca ti.</span>
           </li>
         </ol>
         <button type="button" className="btn-wa location-allow" onClick={onAllow}>

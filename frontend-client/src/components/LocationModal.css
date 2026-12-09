@@ -93,3 +93,21 @@
 }
 .location-steps li strong { display: block; }
 .location-steps li span { color: var(--ink-2); font-size: 0.95rem; }
+/* Botón principal del modal: tamaño normal, no el botón grande de WhatsApp. */
+.modal-card .location-allow {
+  flex: 0 0 auto;
+  height: auto;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto 10px;
+  padding: 13px 24px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* El botón fantasma, mismo ancho para que queden alineados. */
+.modal-card .location-later {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}

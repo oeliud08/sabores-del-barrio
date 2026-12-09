@@ -4,7 +4,14 @@ import "./Header.css";
 
 // Header component: green hero with brand, count, join link, theme toggle and search.
 // Props: count, search, onSearchChange, locationLabel, isLocated, onRequestLocation.
-export default function Header({ count, search, onSearchChange, locationLabel, isLocated, onRequestLocation }) {
+export default function Header({
+  count,
+  search,
+  onSearchChange,
+  locationLabel,
+  isLocated,
+  onRequestLocation,
+}) {
   // Theme state: 'light', 'dark', or null (follow the system).
   const [theme, setTheme] = useState(() => localStorage.getItem("theme"));
 
@@ -29,12 +36,16 @@ export default function Header({ count, search, onSearchChange, locationLabel, i
             <div>
               <h1>Sabores del Barrio</h1>
               <p className="brand-meta">
-                <button type="button" className="brand-location" onClick={onRequestLocation}>
+                <button
+                  type="button"
+                  className="brand-location"
+                  onClick={onRequestLocation}
+                >
                   <i className="bi bi-geo-alt-fill"></i>
                   {isLocated && <span className="live-dot" />}
                   {locationLabel}
                 </button>
-                {' · Pedidos por WhatsApp'}
+                {" · Pedidos por WhatsApp"}
               </p>
             </div>
           </div>
@@ -51,7 +62,15 @@ export default function Header({ count, search, onSearchChange, locationLabel, i
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               aria-label="Cambiar entre modo claro y oscuro"
             >
-              {theme === "dark" ? "☀️ Claro" : "🌙 Oscuro"}
+              {theme === "dark" ? (
+                <>
+                  <i className="bi bi-sun-fill"></i> Claro
+                </>
+              ) : (
+                <>
+                  <i className="bi bi-moon-fill"></i> Oscuro
+                </>
+              )}
             </button>
           </div>
         </div>
