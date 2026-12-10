@@ -665,8 +665,13 @@
   width: 100%;
   font-size: 1.02rem;
 }
-.btn-danger:hover { background: #8f2f20; }
-.btn-danger:disabled { opacity: 1; cursor: not-allowed; }
+.btn-danger:hover {
+  background: #8f2f20;
+}
+.btn-danger:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
 form .btn-accent,
 form .btn-danger {
   margin-bottom: 8px;
@@ -675,8 +680,12 @@ form .btn-danger {
 /* Bootstrap-style crossfade (.carousel-fade) for the preview photos:
    the active photo fades in, the rest fade out. The 5 s step is driven
    by the Preview component's interval. */
-.preview-carousel { position: relative; }
-.preview-carousel .carousel-inner { position: relative; }
+.preview-carousel {
+  position: relative;
+}
+.preview-carousel .carousel-inner {
+  position: relative;
+}
 .preview-carousel .carousel-item {
   position: absolute;
   inset: 0;
@@ -707,4 +716,334 @@ form .btn-danger {
   cursor: pointer;
   padding: 0;
 }
-.preview-carousel .carousel-dots .dot.active { background: #fff; }
+.preview-carousel .carousel-dots .dot.active {
+  background: #fff;
+}
+
+/* Panel metrics grid */
+.stats-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.stat-card{
+  background: #222;
+  border: 1px  solid #2a2a2a;
+  padding: 14px;
+  border-radius: 12px;
+}
+
+.stat-card strong{
+  display: block;
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.stat-card span{
+  font-size: 0.88rem;
+  color: #a8a8a8;
+}
+
+/* Panel donation block */
+.panel-donate{
+  margin-top: 16px;
+  border-top: 1px solid #2a2a2a;
+  padding-top: 16px;
+}
+
+.panel-donate p{
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #c8c8c8;
+  margin: 0;
+}
+
+.panel-donate p strong{
+  color: #fff;
+}
+
+.btn-paypal{
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 14px;
+  background: #003087;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-decoration: none;
+}
+
+.btn-paypal:hover{
+  background: #002570;
+}
+
+.btn-paypal .pp{
+  font-family: "Sora", sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  background: #fff;
+  color: #0070e0;
+  border-radius: 7px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: .95rem;
+  flex: none;
+}
+
+.panel-donate .fineprint{
+  margin-top: 8px;
+  font-size: .76rem;
+  line-height: 1.5;
+  color: #a8a8a8;
+}
+
+/* Thanks modal: manual trigger, never blocks the order. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 5, 5, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal {
+  background: #1a1a1a;
+  color: #f2f2f2;
+  border: 1px solid #2a2a2a;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border-radius: 24px;
+  padding: 30px 28px 24px;
+  position: relative;
+}
+
+.modal .close-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: #222;
+  color: #f2f2f2;
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+}
+
+.faces {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.face {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  background: #222;
+  color: #f2b33d;
+}
+
+.face.f2 {
+  width: 66px;
+  height: 66px;
+  margin-top: -4px;
+  background: #173527;
+  color: #4ade80;
+  font-size: 2.1rem;
+}
+
+.face.f3 {
+  background: #3a3013;
+  color: #e4571d;
+}
+
+.modal h2 {
+  text-align: center;
+  font-size: 1.55rem;
+  margin: 0;
+  color: #fff;
+}
+
+.modal .lead {
+  text-align: center;
+  margin: 14px auto 0;
+  max-width: 410px;
+  font-size: 0.99rem;
+  line-height: 1.62;
+  color: #c8c8c8;
+}
+
+.modal .lead strong {
+  color: #fff;
+}
+
+.wa-note {
+  margin-top: 16px;
+  background: #123524;
+  border: 1px solid #1e4630;
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: #bfe6cd;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.wa-note i {
+  color: #1eb85a;
+  font-size: 1.2rem;
+  flex: none;
+}
+
+.wa-note b {
+  color: #fff;
+}
+
+.wa-note p {
+  margin: 0;
+}
+
+.tip-label {
+  margin: 20px 0 9px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.amounts button {
+  border: 1.5px solid #2a2a2a;
+  background: #222;
+  color: #fff;
+  border-radius: 14px;
+  font-family: "Sora", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 4px;
+  min-height: 48px;
+}
+
+.amounts button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: #3a2417;
+  color: #ff9a6b;
+}
+
+.btn-understood {
+  width: 100%;
+  margin-top: 9px;
+  border: none;
+  border-radius: 14px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 13px 16px;
+  min-height: 50px;
+}
+
+.btn-understood:hover {
+  background: var(--accent-dark);
+}
+
+.btn-no {
+  width: 100%;
+  margin-top: 4px;
+  border: none;
+  background: transparent;
+  color: #c8c8c8;
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding: 10px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.btn-no:hover {
+  color: #fff;
+}
+
+.fineprint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #a8a8a8;
+}
+
+.thanks-state {
+  text-align: center;
+  padding: 8px 0 2px;
+}
+
+.thanks-state h3 {
+  color: #fff;
+  font-size: 1.3rem;
+}
+
+.thanks-state p {
+  color: #c8c8c8;
+}
+
+.big-face {
+  font-size: 3rem;
+  color: #4ade80;
+  margin-bottom: 12px;
+}
+
+.btn-simulate {
+  width: 100%;
+  margin-top: 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.96rem;
+  padding: 13px 16px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.btn-simulate:hover {
+  background: var(--accent-dark);
+}
+
+.how-note {
+  font-size: 0.78rem;
+  color: #a8a8a8;
+  margin-top: 10px;
+  line-height: 1.55;
+  text-align: center;
+}

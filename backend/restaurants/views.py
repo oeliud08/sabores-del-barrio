@@ -5,8 +5,8 @@ from .serializers import RestaurantSerializer, MenuItemSerializer
 from django.http import Http404
 import math
 
-# Public list: any client can see all restaurants.
-# No login required. Used by the client catalog page.
+#? Public list: any client can see all restaurants.
+#! No login required. Used by the client catalog page.
 class RestaurantListView(generics.ListAPIView):
     queryset = Restaurant.objects.all().order_by('name')
     serializer_class = RestaurantSerializer

@@ -13,7 +13,6 @@ import { createMyRestaurant, updateMyRestaurant } from "../services/api";
 import { getCurrentLocation, reverseGeocode } from "../services/location";
 import {
   loadPhotos,
-  savePhotos,
   readFilesAsDataUrls,
   MAX_PHOTOS,
   SAMPLE_PHOTOS,

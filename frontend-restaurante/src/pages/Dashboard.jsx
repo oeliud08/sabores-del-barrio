@@ -17,6 +17,7 @@ import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
 
 const TABS = [
+  { id: "panel", label: "Panel" },
   { id: "negocio", label: "Mi negocio" },
   { id: "horario", label: "Horario" },
   { id: "envio", label: "Envío y pago" },
@@ -34,7 +35,7 @@ function formatTime(t) {
   return `${hour}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
-function Preview({ restaurant, menu, photos }) {
+function Preview({ restaurant, menu, photos, onSimulate }) {
   const slides = photos && photos.length > 0 ? photos : [COVER];
   const [active, setActive] = useState(0);
 
@@ -179,6 +180,13 @@ function Preview({ restaurant, menu, photos }) {
         >
           <i className="bi bi-whatsapp"></i> Probar mi botón de WhatsApp
         </a>
+        <button className="btn-simulate" type="button" onClick={onSimulate}>
+          <i className="bi bi-chat-dots"></i> Simular nuevo pedido
+        </button>
+        <p className="how-note">
+          Solo para probar: simula que un cliente ya te escribió por WhatsApp y
+          muestra el modal de gracias.
+        </p>
       </div>
     </div>
   );
@@ -190,8 +198,20 @@ export default function Dashboard({ onLogout }) {
   const [status, setStatus] = useState("Cargando tu restaurante...");
   // Tabs are only navigation: they scroll to the section, they do not swap it.
   // The page is continuous: Mi negocio, Horario, Envío y pago, Menú y precios.
-  const [activeTab, setActiveTab] = useState("negocio");
+  const [activeTab, setActiveTab] = useState("panel");
+  const [showThanks, setShowThanks] = useState(false);
+  const [tip, setTip] = useState(50);
+  const [thanked, setThanked] = useState(false);
 
+  function openThanks() {
+    setTip(50);
+    setThanked(false);
+    setShowThanks(true);
+  }
+
+  function closeThanks() {
+    setShowThanks(false);
+  }
   function scrollToTab(id) {
     setActiveTab(id);
     document
@@ -336,6 +356,55 @@ export default function Dashboard({ onLogout }) {
           </nav>
         )}
 
+        {/* //Todo: Aqui debe ir el panel */}
+        {restaurant && (
+          <section className="card" id="panel">
+            <h2>
+              <i className="bi bi-speedometer2"></i> Panel
+            </h2>
+            <p className="sub">Como va tu tienda en el catálogo esta semana.</p>
+            <div className="stats-grid">
+              <div className="stat-card">
+                <strong>128</strong>
+                <span>Vistas de tu ficha</span>
+              </div>
+              <div className="stat-card">
+                <strong>46</strong>
+                <span>Clics a WhatsApp</span>
+              </div>
+              <div className="stat-card">
+                <strong>31</strong>
+                <span>Pedidos por whatApp</span>
+              </div>
+              <div className="stat-card">
+                <strong>Quesadilla de comal</strong>
+                <span>Plato más vendido con 64 ventas</span>
+              </div>
+              <div className="stat-card">
+                <strong>{restaurant.is_open ? "Abierto" : "Cerrado"}</strong>
+                <span>Estado de tu tienda.</span>
+              </div>
+            </div>
+            <div className="panel-donate">
+              <p>
+                <strong>Apoya a Sabores del Barrio.</strong>
+                La App es gratis para tu negocio, sin comisiones. Si te ayuda a
+                vender, tu donación mantiene la página a flote.
+              </p>
+              <a
+                href="https://www.paypal.com/donate/?hosted_button_id=9VV7HNHNWANL8"
+                className="btn-paypal"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <i className="bi bi-paypal pp"></i>
+                <span>Donar con Paypal</span>
+                {/* //TODO: Here the button to open paypal still pending */}
+                <p className="fineprint">Link a Paypal</p>
+              </a>
+            </div>
+          </section>
+        )}
         <div className="panel-grid">
           <div>
             <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} />
@@ -365,6 +434,7 @@ export default function Dashboard({ onLogout }) {
                 restaurant={restaurant}
                 menu={menu}
                 photos={restaurant.photos}
+                onSimulate={openThanks}
               />
             ) : (
               <p className="sub">
@@ -374,6 +444,148 @@ export default function Dashboard({ onLogout }) {
           </aside>
         </div>
       </main>
+      {showThanks && (
+        <div
+          className="overlay"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeThanks();
+          }}
+        >
+          <div className="modal">
+            <button
+              type="button"
+              className="close-x"
+              onClick={closeThanks}
+              aria-label="Cerrar"
+            >
+              ✕
+            </button>
+            {/* //TODO: Thanked modal */}
+            {!thanked ? (
+              <>
+                <div className="faces" aria-hidden="true">
+                  <span className="face f1">
+                    <i className="bi bi-emoji-smile"></i>
+                  </span>
+                  <span className="face f2">
+                    <i className="bi bi-emoji-laughing"></i>
+                  </span>
+                  <span className="face f3">
+                    <i className="bi bi-emoji-heart-eyes"></i>
+                  </span>
+                </div>
+
+                <h2>¡Gracias por tu confianza!</h2>
+
+                <p className="lead">
+                  Hemos desarrollado esta app{" "}
+                  <strong>para que puedas incrementar tus ventas</strong> y es{" "}
+                  <strong>totalmente gratis</strong>. Tus propinas nos ayudan a{" "}
+                  <strong>mantener esto a flote</strong>: el servidor, el
+                  dominio y seguir mejorándola para tu negocio.
+                </p>
+
+                <div className="wa-note">
+                  <i className="bi bi-whatsapp"></i>
+                  <p>
+                    <b>Tu pedido ya está en tu WhatsApp.</b> Este mensaje no lo
+                    detiene ni lo cambia: atiéndelo ahí cuando cierres esto.
+                  </p>
+                </div>
+
+                <p className="tip-label">Si quieres apoyar, elige tu propina</p>
+
+                <div
+                  className="amounts"
+                  role="group"
+                  aria-label="Cantidad de propina"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setTip(20)}
+                    aria-pressed={tip === 20}
+                  >
+                    $20
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTip(50)}
+                    aria-pressed={tip === 50}
+                  >
+                    $50
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTip(100)}
+                    aria-pressed={tip === 100}
+                  >
+                    $100
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTip(0)}
+                    aria-pressed={tip === 0}
+                  >
+                    Otra
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn-paypal"
+                  onClick={() => setThanked(true)}
+                >
+                  <i className="bi bi-paypal"></i>
+                  <span>
+                    {tip > 0 ? `Donar $${tip} con PayPal` : "Donar con PayPal"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-understood"
+                  onClick={closeThanks}
+                >
+                  Entendido, ver mi pedido
+                </button>
+
+                <button type="button" className="btn-no" onClick={closeThanks}>
+                  Ahora no, gracias
+                </button>
+
+                <p className="fineprint">
+                  El botón de PayPal aquí no cobra nada. En la app real abriría
+                  tu PayPal directo — el link real aún está pendiente.
+                </p>
+              </>
+            ) : (
+              <div className="thanks-state">
+                <div className="big-face">
+                  <i className="bi bi-emoji-laughing"></i>
+                </div>
+                <h3>¡Mil gracias por tu propina!</h3>
+                <p>
+                  {tip > 0
+                    ? `Tu apoyo de $${tip} ayuda a que Sabores del Barrio siga gratis para ti y para todos los negocios de la colonia.`
+                    : "Tu apoyo ayuda a que Sabores del Barrio siga gratis para ti y para todos los negocios de la colonia."}
+                </p>
+                <button
+                  type="button"
+                  className="btn-understood"
+                  onClick={closeThanks}
+                >
+                  Ver mi pedido
+                </button>
+                <p className="fineprint">
+                  En este ejemplo no se hizo ningún cobro.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
