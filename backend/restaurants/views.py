@@ -1,8 +1,13 @@
 from rest_framework import generics, permissions, serializers, status
 from rest_framework.response import Response
-from .models import Restaurant, MenuItem
+from .models import Restaurant, MenuItem, RestaurantEvent
 from .serializers import RestaurantSerializer, MenuItemSerializer
 from django.http import Http404
+from django.db.models import Sum
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from rest_framework.views import APIView
+from datetime import timedelta
 import math
 
 #? Public list: any client can see all restaurants.
@@ -121,3 +126,100 @@ class MyMenuItemDetailView(generics.RetrieveUpdateDestroyAPIView):
         except Restaurant.DoesNotExist:
             return MenuItem.objects.none()
         return MenuItem.objects.filter(restaurant=restaurant)
+
+# Public event tracking for the owner Panel. The client page posts
+# anonymous events: detail views, WhatsApp clicks and armed orders.
+# No personal data is accepted or stored here.
+class TrackRestaurantEventView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    CLIENT_TYPES = {
+        RestaurantEvent.Type.DETAIL_VIEW,
+        RestaurantEvent.Type.WHATSAPP_CLICK,
+        RestaurantEvent.Type.ORDER_INTENT,
+    }
+
+    def post(self, request, pk):
+        restaurant = get_object_or_404(Restaurant, pk=pk)
+        event_type = request.data.get('type')
+        if event_type not in self.CLIENT_TYPES:
+            return Response(
+                {'error': 'Tipo de evento no válido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        RestaurantEvent.objects.create(
+            restaurant=restaurant, event_type=event_type,
+        )
+        # An armed order also records how many units of each dish
+        # it carried, so the Panel can show the most-ordered dish.
+        if event_type == RestaurantEvent.Type.ORDER_INTENT:
+            items = request.data.get('items') or []
+            if not isinstance(items, list):
+                return Response(
+                    {'error': 'items debe ser una lista.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            for entry in items:
+                try:
+                    menu_item_id = int(entry.get('menu_item_id'))
+                    quantity = int(entry.get('quantity'))
+                except (AttributeError, TypeError, ValueError):
+                    continue
+                if quantity < 1 or quantity > 99:
+                    continue
+                menu_item = MenuItem.objects.filter(
+                    pk=menu_item_id, restaurant=restaurant,
+                ).first()
+                if menu_item is None:
+                    continue
+                RestaurantEvent.objects.create(
+                    restaurant=restaurant,
+                    menu_item=menu_item,
+                    event_type=RestaurantEvent.Type.DISH_QUANTITY,
+                    quantity=quantity,
+                )
+        return Response({'ok': True}, status=status.HTTP_201_CREATED)
+
+
+# Private Panel stats: only the logged-in owner, only their
+# restaurant, last 7 days. order_intents are armed orders sent to
+# WhatsApp, not confirmed sales.
+class MyRestaurantStatsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        try:
+            restaurant = Restaurant.objects.get(owner=request.user)
+        except Restaurant.DoesNotExist:
+            raise Http404('Aún no tienes un restaurante dado de alta.')
+        since = timezone.now() - timedelta(days=7)
+        events = RestaurantEvent.objects.filter(
+            restaurant=restaurant, created_at__gte=since,
+        )
+        top_dish = (
+            events.filter(
+                event_type=RestaurantEvent.Type.DISH_QUANTITY,
+                menu_item__isnull=False,
+            )
+            .values('menu_item__name')
+            .annotate(total=Sum('quantity'))
+            .order_by('-total')
+            .first()
+        )
+        return Response({
+            'days': 7,
+            'detail_views': events.filter(
+                event_type=RestaurantEvent.Type.DETAIL_VIEW,
+            ).count(),
+            'whatsapp_clicks': events.filter(
+                event_type=RestaurantEvent.Type.WHATSAPP_CLICK,
+            ).count(),
+            'order_intents': events.filter(
+                event_type=RestaurantEvent.Type.ORDER_INTENT,
+            ).count(),
+            'top_dish': (
+                {'name': top_dish['menu_item__name'],
+                 'quantity': top_dish['total']}
+                if top_dish else None
+            ),
+        })

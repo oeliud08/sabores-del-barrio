@@ -1,6 +1,5 @@
 import "./RestaurantDetail.css";
 import { useState, useEffect } from "react";
-import ThanksModal from "./ThanksModal";
 
 // RestaurantDetail component: detail card when a restaurant is clicked.
 // Props: restaurant (null means closed), onClose.
@@ -16,7 +15,6 @@ export default function RestaurantDetail({
 
   const [active, setActive] = useState(0);
   const [quantities, setQuantities] = useState({});
-  const [showThanks, setShowThanks] = useState(false);
 
   useEffect(() => {
     setQuantities({}); // resetea cantidades al cambiar de restaurante
@@ -201,7 +199,17 @@ export default function RestaurantDetail({
             href={`https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(buildWhatsAppMessage())}`}
             target="_blank"
             rel="noreferrer"
-           onClick={() => onWhatsApp(restaurant.name)}
+            onClick={() =>
+              onWhatsApp(
+                restaurant,
+                menu
+                  .filter((item) => (quantities[item.id] || 0) > 0)
+                  .map((item) => ({
+                    menu_item_id: item.id,
+                    quantity: quantities[item.id],
+                  })),
+              )
+            }
           >
             <i className="bi bi-whatsapp"></i> Hacer pedido por WhatsApp
           </a>

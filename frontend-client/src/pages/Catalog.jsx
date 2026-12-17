@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getRestaurants } from "../services/api";
+import { getRestaurants, trackRestaurantEvent } from "../services/api";
 import {
   getPermissionState,
   getCurrentLocation,
@@ -45,8 +45,20 @@ export default function Catalog() {
   const [showThanks, setShowThanks] = useState(false);
   const [thanksName, setThanksName] = useState("");
 
-  function openThanks(name) {
-    setThanksName(name);
+  // Opening the detail is a real "vista de ficha" for the Panel.
+  function openDetail(restaurant) {
+    setSelected(restaurant);
+    trackRestaurantEvent(restaurant.id, "detail_view");
+  }
+
+  // Both WhatsApp buttons call this. It records the click, and
+  // when the detail sends selected items, also the armed order.
+  function openThanks(restaurant, items = []) {
+    trackRestaurantEvent(restaurant.id, "whatsapp_click");
+    if (items.length > 0) {
+      trackRestaurantEvent(restaurant.id, "order_intent", items);
+    }
+    setThanksName(restaurant.name);
     setShowThanks(true);
   }
 
@@ -214,7 +226,7 @@ export default function Catalog() {
               key={restaurant.id}
               restaurant={restaurant}
               distance={restaurant.distance}
-              onClick={() => setSelected(restaurant)}
+              onClick={() => openDetail(restaurant)}
               onWhatsApp={openThanks}
             />
           ))}

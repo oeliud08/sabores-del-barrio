@@ -6,6 +6,8 @@ from .views import (
     MyRestaurantCreateView,
     MyMenuItemListView,
     MyMenuItemDetailView,
+    TrackRestaurantEventView,
+    MyRestaurantStatsView,
 )
 
 # URL patterns for the restaurants API.
@@ -22,6 +24,10 @@ urlpatterns = [
     # Public detail: GET /api/restaurants/1/
     # Private menu item: GET / PUT / PATCH / DELETE /api/restaurants/my/menu/1/
     path('my/menu/<int:pk>/', MyMenuItemDetailView.as_view(), name='my-menu-detail'),
+    # Private Panel stats: GET /api/restaurants/my/stats/
+    path('my/stats/', MyRestaurantStatsView.as_view(), name='my-stats'),
+    # Public anonymous events: POST /api/restaurants/1/events/
+    path('<int:pk>/events/', TrackRestaurantEventView.as_view(), name='restaurant-events'),
     path('<int:pk>/', RestaurantDetailView.as_view(), name='restaurant-detail'),
     
 ]

@@ -1,7 +1,5 @@
-import { use } from "react";
 import "./RestaurantCard.css";
 import { useState, useEffect } from "react";
-import ThanksModal from "./ThanksModal";
 
 export default function RestaurantCard({ 
   restaurant, onClick, distance, onWhatsApp }) {
@@ -10,7 +8,6 @@ export default function RestaurantCard({
   const maxPrice = prices.length ? Math.max(...prices) : null;
   const slides = restaurant.photos || [];
   const [active, setActive] = useState(0);
-  const [showThanks, setShowThanks] = useState(false);
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
@@ -88,7 +85,7 @@ export default function RestaurantCard({
           
           onClick={(e) => {
             e.stopPropagation();
-            onWhatsApp(restaurant.name);
+            onWhatsApp(restaurant);
           }}
         >
           <i className="bi bi-whatsapp"></i>

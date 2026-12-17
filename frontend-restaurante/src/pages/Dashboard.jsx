@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import {
   getMyRestaurant,
   getMyMenu,
+  getMyStats,
   setMyRestaurantOpen,
   logout,
 } from "../services/api";
@@ -202,6 +203,7 @@ export default function Dashboard({ onLogout }) {
   const [showThanks, setShowThanks] = useState(false);
   const [tip, setTip] = useState(50);
   const [thanked, setThanked] = useState(false);
+  const [stats, setStats] = useState(null);
 
   function openThanks() {
     setTip(50);
@@ -243,6 +245,9 @@ export default function Dashboard({ onLogout }) {
 
   useEffect(() => {
     loadRestaurant();
+    getMyStats()
+      .then(setStats)
+      .catch(() => setStats(null));
   }, []);
 
   const [toggling, setToggling] = useState(false);
@@ -362,23 +367,27 @@ export default function Dashboard({ onLogout }) {
             <h2>
               <i className="bi bi-speedometer2"></i> Panel
             </h2>
-            <p className="sub">Como va tu tienda en el catálogo esta semana.</p>
+            <p className="sub">Cómo va tu tienda en el catálogo en los últimos 7 días.</p>
             <div className="stats-grid">
               <div className="stat-card">
-                <strong>128</strong>
+                <strong>{stats ? stats.detail_views : '—'}</strong>
                 <span>Vistas de tu ficha</span>
               </div>
               <div className="stat-card">
-                <strong>46</strong>
+                <strong>{stats ? stats.whatsapp_clicks : '—'}</strong>
                 <span>Clics a WhatsApp</span>
               </div>
               <div className="stat-card">
-                <strong>31</strong>
-                <span>Pedidos por whatApp</span>
+                <strong>{stats ? stats.order_intents : '—'}</strong>
+                <span>Pedidos armados en la página</span>
               </div>
               <div className="stat-card">
-                <strong>Quesadilla de comal</strong>
-                <span>Plato más vendido con 64 ventas</span>
+                <strong>{stats?.top_dish ? stats.top_dish.name : 'Aún sin datos'}</strong>
+                <span>
+                  {stats?.top_dish
+                    ? `Plato más pedido · ${stats.top_dish.quantity} en pedidos armados`
+                    : 'El plato más pedido aparecerá con tu primer pedido armado'}
+                </span>
               </div>
               <div className="stat-card">
                 <strong>{restaurant.is_open ? "Abierto" : "Cerrado"}</strong>
@@ -388,7 +397,7 @@ export default function Dashboard({ onLogout }) {
             <div className="panel-donate">
               <p>
                 <strong>Apoya a Sabores del Barrio.</strong>
-                La App es gratis para tu negocio, sin comisiones. Si te ayuda a
+                La app es gratis para tu negocio, sin comisiones. Si te ayuda a
                 vender, tu donación mantiene la página a flote.
               </p>
               <a

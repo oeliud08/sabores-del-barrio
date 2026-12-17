@@ -24,3 +24,15 @@ export async function getRestaurant(id) {
   }
   return response.json();
 }
+
+// Function: records an anonymous Panel event (detail view,
+// WhatsApp click, armed order). Fire-and-forget: it never blocks
+// the WhatsApp link or the thanks modal, and failures are ignored.
+export function trackRestaurantEvent(restaurantId, type, items = []) {
+  fetch(`${API_URL}/restaurants/${restaurantId}/events/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type, items }),
+    keepalive: true,
+  }).catch(() => {});
+}

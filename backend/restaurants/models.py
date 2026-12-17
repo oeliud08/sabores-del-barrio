@@ -61,3 +61,38 @@ class MenuItem(models.Model):
     # instead of showing "MenuItem object (1)".
     def __str__(self):
         return self.name
+
+class RestaurantEvent(models.Model):
+    # Anonymous activity counters for the owner Panel.
+    # No personal data is stored: no name, no phone, no IP.
+    # detail_view: a client opened the restaurant detail.
+    # whatsapp_click: a client tapped a WhatsApp button.
+    # order_intent: a client sent an armed order (items selected)
+    #   to WhatsApp from the detail. It is NOT a confirmed sale:
+    #   the order is arranged inside WhatsApp, outside the page.
+    # dish_quantity: units of one dish inside an armed order,
+    #   used to find the most-ordered dish.
+    class Type(models.TextChoices):
+        DETAIL_VIEW = 'detail_view', 'Vista de ficha'
+        WHATSAPP_CLICK = 'whatsapp_click', 'Clic a WhatsApp'
+        ORDER_INTENT = 'order_intent', 'Pedido armado'
+        DISH_QUANTITY = 'dish_quantity', 'Cantidad de platillo'
+
+    restaurant = models.ForeignKey(
+        Restaurant, on_delete=models.CASCADE, related_name='events'
+    )
+    menu_item = models.ForeignKey(
+        MenuItem, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='events',
+    )
+    event_type = models.CharField(max_length=20, choices=Type.choices)
+    quantity = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['restaurant', 'event_type', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f'{self.restaurant.name} · {self.event_type}'

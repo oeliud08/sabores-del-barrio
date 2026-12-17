@@ -76,6 +76,14 @@ export async function getMyRestaurant() {
   return handleResponse(res);
 }
 
+// Panel stats (private): real counts for the last 7 days.
+export async function getMyStats() {
+  const res = await fetch(`${API_URL}/restaurants/my/stats/`, {
+    headers: authHeaders(),
+  });
+  return handleResponse(res);
+}
+
 // Open/close only: PATCH sends just is_open, never the location,
 // so the toggle can never trip the location lock.
 export async function setMyRestaurantOpen(isOpen) {
