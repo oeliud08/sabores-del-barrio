@@ -8,7 +8,7 @@ import LoginForm from '../components/LoginForm';
 import RegisterForm from '../components/RegisterForm';
 import './Login.css';
 
-export default function Login({ onSuccess }) {
+export default function Login({ onSuccess, notice }) {
   // Modal state: true = register window is open.
   const [showRegister, setShowRegister] = useState(false);
 
@@ -19,7 +19,7 @@ export default function Login({ onSuccess }) {
           <div className="brand-mark"><i className="bi bi-shop"></i></div>
           <div>
             <div className="brand-name">Sabores del Barrio</div>
-            <div className="brand-sub">Panel de restaurantes · Col. San José y Privadas</div>
+            <div className="brand-sub">Panel de restaurantes · En tu colonia</div>
           </div>
         </div>
         <div className="brand-bottom">
@@ -37,6 +37,7 @@ export default function Login({ onSuccess }) {
         <div className="login-card">
           <h2>Entrar a mi negocio</h2>
           <p className="sub">Usa el correo y la contraseña que te dimos al registrar tu restaurante.</p>
+          {notice && <p className="form-success show">{notice}</p>}
           <LoginForm onSuccess={onSuccess} />
           <div className="register-callout">
             <p><b>¿Tu restaurante aún no tiene cuenta?</b><br />Regístralo para aparecer en el catálogo de la colonia.</p>
@@ -57,7 +58,7 @@ export default function Login({ onSuccess }) {
             </button>
             <h2>Registrar mi restaurante</h2>
             <p className="sub">Crea tu cuenta y tu restaurante se publica solo, sin aprobación.</p>
-            <RegisterForm onSuccess={() => { setShowRegister(false); onSuccess(); }} />
+            <RegisterForm />
           </div>
         </div>
       )}

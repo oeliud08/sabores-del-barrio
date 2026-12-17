@@ -32,25 +32,26 @@ async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     // DRF returns field errors or {"error": "..."}; surface the first message.
-    const message = data.error || data.detail || JSON.stringify(data);
-    throw new Error(message);
+    const firstField = Object.values(data).find((v) => Array.isArray(v));
+    const message =
+      data.error || data.detail || firstField?.[0] || 'Algo salió mal. Intenta de nuevo.';
+    const err = new Error(message);
+    err.code = data.code;
+    throw err;
   }
   return data;
 }
 
-// Register a new owner account; saves the token on success.
+// Register a new owner account. The account stays inactive until
+// the owner confirms the email link, so there is no token yet.
 export async function register(username, email, password) {
   const res = await fetch(`${API_URL}/accounts/register/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, email, password }),
   });
-  const data = await handleResponse(res);
-  saveToken(data.token);
-  return data;
+  return handleResponse(res);
 }
-
-// Log in an existing owner; saves the token on success.
 // Log in an existing owner by email; saves the token on success.
 export async function login(email, password) {
   const res = await fetch(`${API_URL}/accounts/login/`, {
@@ -61,6 +62,28 @@ export async function login(email, password) {
   const data = await handleResponse(res);
   saveToken(data.token);
   return data;
+}
+
+
+// Log in an existing owner by email; saves the token on success.
+// Confirm the email with the token from the confirmation link.
+export async function verifyEmail(token) {
+  const res = await fetch(`${API_URL}/accounts/verify-email/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token }),
+  });
+  return handleResponse(res);
+}
+
+// Ask for a new confirmation link.
+export async function resendVerification(email) {
+  const res = await fetch(`${API_URL}/accounts/resend-verification/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  return handleResponse(res);
 }
 
 export function logout() {

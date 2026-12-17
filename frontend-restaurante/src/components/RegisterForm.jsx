@@ -1,30 +1,44 @@
 // Registration form for restaurant owners.
 // Calls register() from services/api.js; the token is saved there.
-import { useState } from 'react';
-import { register } from '../services/api';
-import './AuthForm.css';
+import { useState } from "react";
+import { register } from "../services/api";
+import "./AuthForm.css";
 
-export default function RegisterForm({ onSuccess }) {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+export default function RegisterForm() {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
     try {
       await register(username, email, password);
-      onSuccess();
+      setDone(true);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }
-
+  if (done) {
+    return (
+      <div>
+        <p className="form-success show">
+          <i className="bi bi-envelope-check"></i> Cuenta creada. Te enviamos un
+          correo a <b>{email}</b>. Ábrelo y confirma tu registro para poder
+          entrar a tu panel.
+        </p>
+        <p className="hint">
+          El enlace vence en 24 horas. Si no lo ves, revisa la carpeta de spam.
+        </p>
+      </div>
+    );
+  }
   return (
     <form onSubmit={handleSubmit}>
       <div className="field">
@@ -67,7 +81,7 @@ export default function RegisterForm({ onSuccess }) {
       {error && <p className="form-error show">{error}</p>}
       <button type="submit" className="btn btn-accent" disabled={loading}>
         <i className="bi bi-person-plus"></i>
-        {loading ? ' Creando cuenta...' : ' Crear mi cuenta'}
+        {loading ? " Creando cuenta..." : " Crear mi cuenta"}
       </button>
     </form>
   );
