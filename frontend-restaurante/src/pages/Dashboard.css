@@ -765,6 +765,7 @@ form .btn-danger {
 }
 
 .btn-paypal{
+  color: #fff;
   width: 100%;
   margin-top: 12px;
   padding: 14px 16px;

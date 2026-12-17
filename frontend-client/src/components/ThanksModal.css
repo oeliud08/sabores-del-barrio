@@ -112,6 +112,7 @@
 }
 
 .btn-paypal-gold {
+  text-decoration: none;
   width: 100%;
   margin-top: 14px;
   border: none;

@@ -399,8 +399,6 @@ export default function Dashboard({ onLogout }) {
               >
                 <i className="bi bi-paypal pp"></i>
                 <span>Donar con Paypal</span>
-                {/* //TODO: Here the button to open paypal still pending */}
-                <p className="fineprint">Link a Paypal</p>
               </a>
             </div>
           </section>
@@ -532,16 +530,18 @@ export default function Dashboard({ onLogout }) {
                   </button>
                 </div>
 
-                <button
-                  type="button"
+                <a
                   className="btn-paypal"
+                  href="https://www.paypal.com/donate/?hosted_button_id=9VV7HNHNWANL8"
+                  target="_blank"
+                  rel="noreferrer"
                   onClick={() => setThanked(true)}
                 >
                   <i className="bi bi-paypal"></i>
                   <span>
                     {tip > 0 ? `Donar $${tip} con PayPal` : "Donar con PayPal"}
                   </span>
-                </button>
+                </a>
 
                 <button
                   type="button"
@@ -556,8 +556,8 @@ export default function Dashboard({ onLogout }) {
                 </button>
 
                 <p className="fineprint">
-                  El botón de PayPal aquí no cobra nada. En la app real abriría
-                  tu PayPal directo — el link real aún está pendiente.
+                  Se abrirá PayPal en otra pestaña. Tu pedido por WhatsApp no se
+                  detiene.
                 </p>
               </>
             ) : (
@@ -579,7 +579,8 @@ export default function Dashboard({ onLogout }) {
                   Ver mi pedido
                 </button>
                 <p className="fineprint">
-                  En este ejemplo no se hizo ningún cobro.
+                  Si completas tu donación en PayPal, nos ayudas a mantener la
+                  página a flote.
                 </p>
               </div>
             )}

@@ -98,16 +98,18 @@ export default function ThanksModal({ open, restaurantName, onClose }) {
               </button>
             </div>
 
-            <button
-              type="button"
+            <a
               className="btn-paypal-gold"
+              href="https://www.paypal.com/donate/?hosted_button_id=9VV7HNHNWANL8"
+              target="_blank"
+              rel="noreferrer"
               onClick={() => setThanked(true)}
             >
               <i className="bi bi-paypal"></i>
               <span>
                 {tip > 0 ? `Donar $${tip} con PayPal` : "Donar con PayPal"}
               </span>
-            </button>
+            </a>
 
             <button
               type="button"
@@ -127,8 +129,8 @@ export default function ThanksModal({ open, restaurantName, onClose }) {
             </p>
 
             <p className="fineprint">
-              El botón de PayPal aquí no cobra nada. En la app real abriría
-              tu PayPal directo — el link real aún está pendiente.
+              Se abrirá PayPal en otra pestaña. Tu pedido por WhatsApp no se
+              detiene.
             </p>
           </>
         ) : (
@@ -150,7 +152,8 @@ export default function ThanksModal({ open, restaurantName, onClose }) {
               Ver mi pedido
             </button>
             <p className="fineprint">
-              En este ejemplo no se hizo ningún cobro.
+              Si completas tu donación en PayPal, nos ayudas a mantener la
+              página a flote.
             </p>
           </div>
         )}
