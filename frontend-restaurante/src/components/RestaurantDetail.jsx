@@ -89,6 +89,8 @@ export default function RestaurantDetail({ restaurant, menu, photos, distance, o
           <i className="bi bi-whatsapp"></i> Pedir por WhatsApp
         </a>
       </div>
+      
     </div>
+    
   );
 }

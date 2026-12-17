@@ -1,0 +1,211 @@
+/* Client thanks modal. */
+.thanks-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(18, 14, 9, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.thanks-modal {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border-radius: 24px;
+  padding: 30px 28px 24px;
+  position: relative;
+  box-shadow: var(--shadow);
+}
+
+.thanks-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+}
+
+.faces {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.face {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  background: var(--bg-soft);
+  color: var(--accent);
+}
+
+.face.f2 {
+  width: 66px;
+  height: 66px;
+  margin-top: -4px;
+  color: var(--wa);
+  font-size: 2.1rem;
+}
+
+.thanks-modal h2 {
+  text-align: center;
+  font-size: 1.55rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+.thanks-modal .lead {
+  text-align: center;
+  margin: 14px auto 0;
+  max-width: 410px;
+  font-size: 0.99rem;
+  line-height: 1.62;
+  color: var(--ink-2);
+}
+
+.tip-label {
+  margin: 20px 0 9px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.amounts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.amounts button {
+  border: 1.5px solid var(--line);
+  background: var(--bg-soft);
+  color: var(--ink);
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 4px;
+  min-height: 48px;
+}
+
+.amounts button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.btn-paypal-gold {
+  width: 100%;
+  margin-top: 14px;
+  border: none;
+  border-radius: 14px;
+  background: #ffc439;
+  color: #003087;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 14px 16px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.btn-paypal-gold:hover {
+  background: #f0b429;
+}
+
+.btn-understood {
+  width: 100%;
+  margin-top: 9px;
+  border: none;
+  border-radius: 14px;
+  background: var(--wa);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 13px 16px;
+  min-height: 50px;
+}
+
+.btn-understood:hover {
+  background: var(--wa-deep);
+}
+
+.btn-no {
+  width: 100%;
+  margin-top: 4px;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+  font-weight: 600;
+  padding: 10px;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.btn-no:hover {
+  color: var(--ink);
+}
+
+.connecting {
+  text-align: center;
+  margin: 14px 0 0;
+  font-weight: 700;
+  color: var(--ink-2);
+  font-size: 0.94rem;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.connecting i {
+  color: var(--wa);
+}
+
+.fineprint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.thanks-state {
+  text-align: center;
+  padding: 8px 0 2px;
+}
+
+.thanks-state h3 {
+  color: var(--ink);
+  font-size: 1.3rem;
+}
+
+.thanks-state p {
+  color: var(--ink-2);
+}
+
+.big-face {
+  font-size: 3rem;
+  color: var(--wa);
+  margin-bottom: 12px;
+}

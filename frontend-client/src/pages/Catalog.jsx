@@ -15,6 +15,7 @@ import RestaurantDetail from "../components/RestaurantDetail";
 import LocationModal from "../components/LocationModal";
 import "./Catalog.css";
 import WelcomeModal from "../components/WelcomeModal";
+import ThanksModal from "../components/ThanksModal";
 
 // Catalog page: loads restaurants and composes the components.
 // It owns the state. The components only show what they receive.
@@ -40,6 +41,15 @@ export default function Catalog() {
   const [showWelcome, setShowWelcome] = useState(
     () => !localStorage.getItem("sabores_bienvenida_vista"),
   );
+  // useState to show thanks modal
+  const [showThanks, setShowThanks] = useState(false);
+  const [thanksName, setThanksName] = useState("");
+
+  function openThanks(name) {
+    setThanksName(name);
+    setShowThanks(true);
+  }
+
   // Start real-time tracking and keep the label updated on every move.
   const startWatching = () => {
     if (watchIdRef.current != null) return;
@@ -205,6 +215,7 @@ export default function Catalog() {
               restaurant={restaurant}
               distance={restaurant.distance}
               onClick={() => setSelected(restaurant)}
+              onWhatsApp={openThanks}
             />
           ))}
         </div>
@@ -220,6 +231,7 @@ export default function Catalog() {
       <RestaurantDetail
         restaurant={selected}
         onClose={() => setSelected(null)}
+        onWhatsApp={openThanks}
       />
 
       <LocationModal
@@ -229,6 +241,28 @@ export default function Catalog() {
         onClose={() => setShowLocationModal(false)}
       />
       <WelcomeModal open={showWelcome} onClose={() => setShowWelcome(false)} />
+      <ThanksModal
+        open={showThanks}
+        restaurantName={thanksName}
+        onClose={() => setShowThanks(false)}
+      />
+      <footer className="donate-footer">
+        <p>
+          <strong>
+            Sabores del Barrio es un proyecto independiente para ayudar a la
+            comunidad.
+          </strong>{" "}
+          Las donaciones ayudan a mantener la página a flote.
+        </p>
+        <a
+          className="donate-link"
+          href="https://www.paypal.com/donate/?hosted_button_id=9VV7HNHNWANL8"
+          target="_blank"
+          rel="noreferrer"
+        >
+          <i className="bi bi-paypal"></i> Donar con PayPal
+        </a>
+      </footer>
     </div>
   );
 }

@@ -1,24 +1,27 @@
 import { use } from "react";
 import "./RestaurantCard.css";
 import { useState, useEffect } from "react";
+import ThanksModal from "./ThanksModal";
 
-export default function RestaurantCard({ restaurant, onClick, distance }) {
+export default function RestaurantCard({ 
+  restaurant, onClick, distance, onWhatsApp }) {
   const prices = restaurant.menu_items.map((item) => Number(item.price));
   const minPrice = prices.length ? Math.min(...prices) : null;
   const maxPrice = prices.length ? Math.max(...prices) : null;
-  const slides = restaurant.photos || []
-  const [active, setActive] = useState(0)
+  const slides = restaurant.photos || [];
+  const [active, setActive] = useState(0);
+  const [showThanks, setShowThanks] = useState(false);
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
   );
   const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
-  
+
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(
       () => setActive((a) => (a + 1) % slides.length),
-      5000
+      5000,
     );
     return () => clearInterval(timer);
   }, [slides.length]);
@@ -82,12 +85,16 @@ export default function RestaurantCard({ restaurant, onClick, distance }) {
           href={whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
+          
+          onClick={(e) => {
+            e.stopPropagation();
+            onWhatsApp(restaurant.name);
+          }}
         >
           <i className="bi bi-whatsapp"></i>
           WhatsApp
         </a>
       </div>
-    </article>
+    </article>  
   );
 }
