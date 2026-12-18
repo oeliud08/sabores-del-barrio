@@ -1,6 +1,8 @@
 {
   "name": "sabores-restaurantes",
   "compatibility_date": "2026-12-18",
+  "preview_urls": true,
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
