@@ -1,7 +1,7 @@
 // Dashboard: dark design from the reference screenshot.
 // Top: brand + open badge + logout. Header card: photo, name, hours, open toggle.
-// Tabs: Mi negocio / Horario / Envío y pago / Menú y precios.
-// Left: the form section for the active tab. Right: live preview,
+// Tabs: Panel / Mi negocio / Horario / Envío y pago / Menú y precios.
+// Left: the form sections. Right: live preview,
 // "Así lo ven los clientes en el catálogo", built from the saved restaurant + menu.
 // No demo data: the preview shows only the owner's own saved restaurant.
 import { useEffect, useState } from "react";
@@ -13,7 +13,6 @@ import {
   logout,
 } from "../services/api";
 import RestaurantForm from "../components/RestaurantForm";
-import { loadPhotos, SAMPLE_PHOTOS } from "../services/photos";
 import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
 import eliudSystemsLogo from "../assets/eliudsystems-logo.png";
@@ -27,8 +26,6 @@ const TABS = [
   { id: "menu", label: "Menú y precios" },
 ];
 
-const COVER = SAMPLE_PHOTOS[0];
-
 // "18:30" -> "6:30 PM"
 function formatTime(t) {
   if (!t) return "";
@@ -39,7 +36,7 @@ function formatTime(t) {
 }
 
 function Preview({ restaurant, menu, photos, onSimulate }) {
-  const slides = photos && photos.length > 0 ? photos : [COVER];
+  const slides = photos && photos.length > 0 ? photos : [];
   const [active, setActive] = useState(0);
 
   // Crossfade: advance one photo every 5 seconds, only when there is more than one.
@@ -66,60 +63,39 @@ function Preview({ restaurant, menu, photos, onSimulate }) {
     <div>
       <div className="preview-card">
         <div className="preview-cover">
-          <div className="carousel slide carousel-fade preview-carousel">
-            <div className="carousel-inner">
-              {slides.map((src, i) => (
-                <div
-                  key={i}
-                  className={`carousel-item ${i === active ? "active" : ""}`}
-                >
-                  {/* Carrusel de fotos */}
-                  <div className="carousel slide carousel-fade preview-carousel">
-                    <div className="carousel-inner">
-                      {slides.map((src, i) => (
-                        <div
-                          key={i}
-                          className={`carousel-item ${i == active ? "active" : ""}`}
-                        >
-                          <img
-                            className="preview-photo"
-                            src={src}
-                            alt={restaurant.name}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    {slides.lenght > 1 && (
-                      <div className="carousel-dots">
-                        {slides.map((_, i) => (
-                          <button
-                            key={i}
-                            type="button"
-                            className={i === active ? "dot active" : "dot"}
-                            onClick={() => setActive(i)}
-                            aria-label={`Foto ${i + 1}`}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-            {slides.length > 1 && (
-              <div className="carousel-dots">
-                {slides.map((_, i) => (
-                  <button
+          {slides.length > 0 ? (
+            <div className="carousel slide carousel-fade preview-carousel">
+              <div className="carousel-inner">
+                {slides.map((src, i) => (
+                  <div
                     key={i}
-                    type="button"
-                    className={i === active ? "dot active" : "dot"}
-                    onClick={() => setActive(i)}
-                    aria-label={`Foto ${i + 1}`}
-                  />
+                    className={`carousel-item ${i === active ? "active" : ""}`}
+                  >
+                    <img
+                      className="preview-photo"
+                      src={src}
+                      alt={restaurant.name}
+                    />
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
+              {slides.length > 1 && (
+                <div className="carousel-dots">
+                  {slides.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className={i === active ? "dot active" : "dot"}
+                      onClick={() => setActive(i)}
+                      aria-label={`Foto ${i + 1}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="preview-empty">Sube tu primera foto</div>
+          )}
           {range && <span className="preview-range">{range}</span>}
           <span
             className={restaurant.is_open ? "preview-open" : "preview-closed"}
@@ -200,12 +176,14 @@ export default function Dashboard({ onLogout }) {
   const [menu, setMenu] = useState([]);
   const [status, setStatus] = useState("Cargando tu restaurante...");
   // Tabs are only navigation: they scroll to the section, they do not swap it.
-  // The page is continuous: Mi negocio, Horario, Envío y pago, Menú y precios.
+  // The page is continuous: Panel, Mi negocio, Horario, Envío y pago, Menú.
   const [activeTab, setActiveTab] = useState("panel");
   const [showThanks, setShowThanks] = useState(false);
   const [tip, setTip] = useState(50);
   const [thanked, setThanked] = useState(false);
   const [stats, setStats] = useState(null);
+  const [cover, setCover] = useState("");
+  const [toggling, setToggling] = useState(false);
 
   function openThanks() {
     setTip(50);
@@ -216,13 +194,13 @@ export default function Dashboard({ onLogout }) {
   function closeThanks() {
     setShowThanks(false);
   }
+
   function scrollToTab(id) {
     setActiveTab(id);
     document
       .getElementById(id)
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  const [cover, setCover] = useState(COVER);
 
   function loadMenu() {
     getMyMenu()
@@ -234,14 +212,19 @@ export default function Dashboard({ onLogout }) {
     getMyRestaurant()
       .then((data) => {
         setRestaurant(data);
-        setCover(loadPhotos(data.id)[0] || COVER);
+        setCover((data.photos && data.photos[0]) || "");
         setStatus("");
         loadMenu();
       })
-      .catch(() => {
-        // 404 means the owner has no restaurant yet; that is expected.
-        setRestaurant(null);
-        setStatus("");
+      .catch((err) => {
+        // Only a real 404 means the owner has no restaurant yet.
+        // Any other error is shown, not hidden as "create restaurant".
+        if (err.status === 404) {
+          setRestaurant(null);
+          setStatus("");
+        } else {
+          setStatus(err.message);
+        }
       });
   }
 
@@ -251,8 +234,6 @@ export default function Dashboard({ onLogout }) {
       .then(setStats)
       .catch(() => setStats(null));
   }, []);
-
-  const [toggling, setToggling] = useState(false);
 
   // Open/close switch: PATCH only is_open, update the UI at once,
   // and roll back if the server rejects it.
@@ -310,7 +291,9 @@ export default function Dashboard({ onLogout }) {
 
         {restaurant && (
           <section className="card header-card">
-            <img className="header-photo" src={cover} alt={restaurant.name} />
+            {cover && (
+              <img className="header-photo" src={cover} alt={restaurant.name} />
+            )}
             <div className="header-info">
               <div className="preview-cat">{restaurant.category}</div>
               <h1>{restaurant.name}</h1>
@@ -361,7 +344,6 @@ export default function Dashboard({ onLogout }) {
           </nav>
         )}
 
-        {/* //Todo: Aqui debe ir el panel */}
         {restaurant && (
           <section className="card" id="panel">
             <h2>
@@ -416,9 +398,14 @@ export default function Dashboard({ onLogout }) {
             </div>
           </section>
         )}
+
         <div className="panel-grid">
           <div>
-            <RestaurantForm restaurant={restaurant} onSaved={loadRestaurant} />
+            <RestaurantForm
+              key={restaurant ? restaurant.id : "new"}
+              restaurant={restaurant}
+              onSaved={loadRestaurant}
+            />
             {restaurant ? (
               <section className="card" id="menu">
                 <h2>
@@ -455,6 +442,7 @@ export default function Dashboard({ onLogout }) {
           </aside>
         </div>
       </main>
+
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="site-footer-brand">
@@ -498,6 +486,7 @@ export default function Dashboard({ onLogout }) {
           </p>
         </div>
       </footer>
+
       {showThanks && (
         <div
           className="overlay"
@@ -516,7 +505,6 @@ export default function Dashboard({ onLogout }) {
             >
               ✕
             </button>
-            {/* //TODO: Thanked modal */}
             {!thanked ? (
               <>
                 <div className="faces" aria-hidden="true">

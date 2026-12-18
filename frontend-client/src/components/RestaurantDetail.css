@@ -254,9 +254,21 @@
   color: var(--accent);
 }
 
-/* Bootstrap-style crossfade (.carousel-fade) for the detail photos. */
-.detail-carousel { position: relative; }
-.detail-carousel .carousel-inner { position: relative; }
+/* Bootstrap-style crossfade (.carousel-fade) for the detail photos.
+   The carousel is absolute inside .sheet-photo, so the photo can
+   never grow the box: the box keeps its 16/9 aspect ratio and
+   the image covers it, cropped, like the card. */
+.sheet-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  max-height: 340px;
+}
+.detail-carousel,
+.detail-carousel .carousel-inner {
+  position: absolute;
+  inset: 0;
+}
 .detail-carousel .carousel-item {
   position: absolute;
   inset: 0;
@@ -265,9 +277,15 @@
   pointer-events: none;
 }
 .detail-carousel .carousel-item.active {
-  position: relative;
   opacity: 1;
   pointer-events: auto;
+}
+.sheet-photo .detail-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
 
 /* The carousel photo fills the sheet-photo box, behind the badges and title. */

@@ -37,6 +37,7 @@ async function handleResponse(res) {
       data.error || data.detail || firstField?.[0] || 'Algo salió mal. Intenta de nuevo.';
     const err = new Error(message);
     err.code = data.code;
+    err.status = res.status;
     throw err;
   }
   return data;

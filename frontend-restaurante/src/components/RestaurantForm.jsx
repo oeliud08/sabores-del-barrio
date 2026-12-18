@@ -2,8 +2,6 @@
 // - Address is NOT typed by hand. Tap "Obtener dirección", the browser
 //   gives the real location, and Nominatim fills address, zone and coords.
 // - Days are a Mon-Sun panel. Delivery is one select, payments are pills.
-// - Cover photos: up to 3, uploaded from the device (see services/photos.js).
-//   The API has no photo field yet, so they are saved in the browser only.
 // All sections are always rendered, one after another, so the panel is
 // one continuous page: Mi negocio, then Horario, then Envío y pago.
 // The dashboard tabs only scroll to each section, they do not swap it.
@@ -16,9 +14,7 @@ import {
   deleteMyPhoto,
 } from "../services/api";
 import { getCurrentLocation, reverseGeocode } from "../services/location";
-import {
-  MAX_PHOTOS,
-} from "../services/photos";
+import { MAX_PHOTOS } from "../services/photos";
 import "./AuthForm.css";
 
 const EMPTY = {
@@ -166,12 +162,7 @@ export default function RestaurantForm({
     setSelectedPayments(
       parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS),
     );
-    // Photos come from the API. One-time migration: if the API has none
-    // yet but this browser has real uploads saved, adopt them so the
-    // next save pushes them to the backend.
-
     const files = restaurant.photo_files || [];
-
     setPhotos(
       files.length > 0
         ? files
@@ -239,6 +230,7 @@ export default function RestaurantForm({
         const saved = await uploadMyPhoto(file);
         setPhotos((prev) => [...prev, saved]);
       }
+      onSaved();
     } catch (err) {
       setError(err.message);
     }
@@ -254,6 +246,7 @@ export default function RestaurantForm({
     }
     setPhotos((prev) => prev.filter((_, i) => i !== index));
     setCover((c) => (index <= c ? Math.max(0, c - 1) : c));
+    onSaved();
   }
 
   // Button: get the real location and fill the address from it.
