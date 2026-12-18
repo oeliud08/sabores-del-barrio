@@ -16,7 +16,7 @@ import RestaurantForm from "../components/RestaurantForm";
 import { loadPhotos, SAMPLE_PHOTOS } from "../services/photos";
 import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
-
+import eliudSystemsLogo from '../assets/eliudsystems-logo.png'
 const TABS = [
   { id: "panel", label: "Panel" },
   { id: "negocio", label: "Mi negocio" },
@@ -367,26 +367,30 @@ export default function Dashboard({ onLogout }) {
             <h2>
               <i className="bi bi-speedometer2"></i> Panel
             </h2>
-            <p className="sub">Cómo va tu tienda en el catálogo en los últimos 7 días.</p>
+            <p className="sub">
+              Cómo va tu tienda en el catálogo en los últimos 7 días.
+            </p>
             <div className="stats-grid">
               <div className="stat-card">
-                <strong>{stats ? stats.detail_views : '—'}</strong>
+                <strong>{stats ? stats.detail_views : "—"}</strong>
                 <span>Vistas de tu ficha</span>
               </div>
               <div className="stat-card">
-                <strong>{stats ? stats.whatsapp_clicks : '—'}</strong>
+                <strong>{stats ? stats.whatsapp_clicks : "—"}</strong>
                 <span>Clics a WhatsApp</span>
               </div>
               <div className="stat-card">
-                <strong>{stats ? stats.order_intents : '—'}</strong>
+                <strong>{stats ? stats.order_intents : "—"}</strong>
                 <span>Pedidos armados en la página</span>
               </div>
               <div className="stat-card">
-                <strong>{stats?.top_dish ? stats.top_dish.name : 'Aún sin datos'}</strong>
+                <strong>
+                  {stats?.top_dish ? stats.top_dish.name : "Aún sin datos"}
+                </strong>
                 <span>
                   {stats?.top_dish
                     ? `Plato más pedido · ${stats.top_dish.quantity} en pedidos armados`
-                    : 'El plato más pedido aparecerá con tu primer pedido armado'}
+                    : "El plato más pedido aparecerá con tu primer pedido armado"}
                 </span>
               </div>
               <div className="stat-card">
@@ -451,6 +455,49 @@ export default function Dashboard({ onLogout }) {
           </aside>
         </div>
       </main>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="site-footer-brand">
+            <a
+              className="site-footer-logo"
+              href="https://eliudsystems.onrender.com/#inicio"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <img
+                className="eliud-logo-img"
+                src={eliudSystemsLogo}
+                alt="EliudSystems"
+              />
+            </a>
+            <p className="site-footer-tagline">
+              Custom software for your business.
+            </p>
+          </div>
+          <nav className="site-footer-links">
+            <a href="#">Catálogo</a>
+            <a
+              href="https://eliudsystems.onrender.com/#inicio"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Contacto
+            </a>
+          </nav>
+          <p className="site-footer-copy">
+            © {new Date().getFullYear()} Sabores del Barrio · Creado por{" "}
+            <a
+              href="https://eliudsystems.onrender.com/#inicio"
+              target="_blank"
+              rel="noreferrer"
+              style={{ color: "#fff" }}
+            >
+              EliudSystems
+            </a>
+            <br />
+          </p>
+        </div>
+      </footer>
       {showThanks && (
         <div
           className="overlay"

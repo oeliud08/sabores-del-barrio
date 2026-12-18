@@ -16,6 +16,7 @@ import LocationModal from "../components/LocationModal";
 import "./Catalog.css";
 import WelcomeModal from "../components/WelcomeModal";
 import ThanksModal from "../components/ThanksModal";
+import eliudSystemsLogo from "../assets/eliudsystems-logo.png";
 
 // Catalog page: loads restaurants and composes the components.
 // It owns the state. The components only show what they receive.
@@ -274,6 +275,50 @@ export default function Catalog() {
         >
           <i className="bi bi-paypal"></i> Donar con PayPal
         </a>
+      </footer>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="site-footer-brand">
+            <a
+              className="site-footer-logo"
+              href="https://eliudsystems.onrender.com/#inicio"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <img
+                className="eliud-logo-img"
+                src={eliudSystemsLogo}
+                alt="EliudSystems"
+              />
+            </a>
+            <p className="site-footer-tagline">
+              Custom software for your business.
+            </p>
+          </div>
+          <nav className="site-footer-links">
+            <a href="#">Catálogo</a>
+            <a href="http://localhost:5174/">Sumar mi negocio</a>
+            <a
+              href="https://eliudsystems.onrender.com/#inicio"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Contacto
+            </a>
+          </nav>
+          <p className="site-footer-copy">
+            © {new Date().getFullYear()} Sabores del Barrio · Creado por{" "}
+            <a
+              href="https://eliudsystems.onrender.com/#inicio"
+              target="_blank"
+              rel="noreferrer"
+              style={{color: '#fff'}}
+            >
+              EliudSystems
+            </a>
+            <br />
+          </p>
+        </div>
       </footer>
     </div>
   );

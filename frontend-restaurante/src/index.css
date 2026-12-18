@@ -24,6 +24,8 @@
   --radius: 18px;
   --shadow: 0 10px 30px rgba(20, 32, 26, 0.1);
   color-scheme: light;
+  --brand: #17663a;
+  --brand-deep: #0f4d2a;
 }
 
 /* @media (prefers-color-scheme: dark) {

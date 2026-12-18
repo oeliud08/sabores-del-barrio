@@ -17,13 +17,13 @@ export default function FilterPills({ categories, category, onCategoryChange, on
               {cat}
             </button>
           ))}
-          <button
+          {/* <button
             type="button"
             className={`chip chip-open ${onlyOpen ? 'active' : ''}`}
             onClick={() => onOnlyOpenChange(!onlyOpen)}
           >
             ● Solo abiertos
-          </button>
+          </button> */}
         </div>
       </div>
     </div>
