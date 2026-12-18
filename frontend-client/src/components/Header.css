@@ -120,3 +120,37 @@
   background: #4ade80;
   flex: none;
 }
+
+/* Sabores logo in the hero, replacing the icon + title. */
+.brand-logo {
+  height: 52px;
+  width: auto;
+  display: block;
+}
+
+/* Mobile: hero group centered, logo on top. */
+@media (max-width: 640px) {
+  .hero-top {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .brand {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    height: 56px;
+    margin: 0 auto;
+  }
+  .brand-meta {
+    text-align: center;
+  }
+  .hero-actions {
+    justify-content: center;
+  }
+  .hero-tag {
+    text-align: center;
+  }
+}

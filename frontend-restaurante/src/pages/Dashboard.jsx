@@ -16,7 +16,9 @@ import RestaurantForm from "../components/RestaurantForm";
 import { loadPhotos, SAMPLE_PHOTOS } from "../services/photos";
 import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
-import eliudSystemsLogo from '../assets/eliudsystems-logo.png'
+import eliudSystemsLogo from "../assets/eliudsystems-logo.png";
+import saboresLogo from "../assets/sabores-logo.png";
+
 const TABS = [
   { id: "panel", label: "Panel" },
   { id: "negocio", label: "Mi negocio" },
@@ -279,13 +281,11 @@ export default function Dashboard({ onLogout }) {
     <div className="panel-wrap">
       <div className="topbar">
         <div className="brand-row">
-          <div className="brand-mark">
-            <i className="bi bi-shop"></i>
-          </div>
-          <div>
-            <div className="brand-name">Sabores del Barrio</div>
-            <div className="brand-sub">Panel de restaurantes</div>
-          </div>
+          <img
+            className="topbar-logo"
+            src={saboresLogo}
+            alt="Sabores del Barrio"
+          />
         </div>
         <div className="topbar-right">
           {restaurant && (

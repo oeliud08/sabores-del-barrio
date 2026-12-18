@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 24px;
-  background: #141414;
+  background-color: #0c3a20;
   border-bottom: 1px solid #262626;
 }
 
@@ -46,6 +46,23 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Sabores Logo */
+/* Sabores logo in the topbar, replacing the icon + text brand. */
+.topbar-logo {
+  height: 60px;
+  width: auto;
+  display: block;
+}
+@media (max-width: 640px) {
+  /* .topbar{
+    display:flex;
+    align-items: center;
+  } */
+  .topbar-logo {
+    height: 36px;
+  }
 }
 
 .open-badge,
@@ -528,6 +545,15 @@
   font-size: 1.2rem;
 }
 
+/* Upload tile: beat .field label display block so flex centering applies. */
+.panel-wrap .cover-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 /* Price range badge on the preview cover, like "$45 – $65". */
 .preview-range {
   position: absolute;
@@ -594,7 +620,7 @@
   gap: 6px;
   align-items: center;
 }
-.dish-new {
+.dish-card.dish-new {
   margin-top: 16px;
   grid-template-columns: 1fr;
 }
@@ -721,50 +747,50 @@ form .btn-danger {
 }
 
 /* Panel metrics grid */
-.stats-grid{
+.stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-top: 16px;
 }
 
-.stat-card{
+.stat-card {
   background: #222;
-  border: 1px  solid #2a2a2a;
+  border: 1px solid #2a2a2a;
   padding: 14px;
   border-radius: 12px;
 }
 
-.stat-card strong{
+.stat-card strong {
   display: block;
   font-size: 1.4rem;
   color: #fff;
 }
 
-.stat-card span{
+.stat-card span {
   font-size: 0.88rem;
   color: #a8a8a8;
 }
 
 /* Panel donation block */
-.panel-donate{
+.panel-donate {
   margin-top: 16px;
   border-top: 1px solid #2a2a2a;
   padding-top: 16px;
 }
 
-.panel-donate p{
+.panel-donate p {
   font-size: 0.88rem;
   line-height: 1.55;
   color: #c8c8c8;
   margin: 0;
 }
 
-.panel-donate p strong{
+.panel-donate p strong {
   color: #fff;
 }
 
-.btn-paypal{
+.btn-paypal {
   color: #fff;
   width: 100%;
   margin-top: 12px;
@@ -781,11 +807,11 @@ form .btn-danger {
   text-decoration: none;
 }
 
-.btn-paypal:hover{
+.btn-paypal:hover {
   background: #002570;
 }
 
-.btn-paypal .pp{
+.btn-paypal .pp {
   font-family: "Sora", sans-serif;
   font-style: italic;
   font-weight: 800;
@@ -796,13 +822,13 @@ form .btn-danger {
   height: 26px;
   display: grid;
   place-items: center;
-  font-size: .95rem;
+  font-size: 0.95rem;
   flex: none;
 }
 
-.panel-donate .fineprint{
+.panel-donate .fineprint {
   margin-top: 8px;
-  font-size: .76rem;
+  font-size: 0.76rem;
   line-height: 1.5;
   color: #a8a8a8;
 }
@@ -1049,13 +1075,13 @@ form .btn-danger {
   text-align: center;
 }
 
-/* * footer css */ */
+/* * footer css */
+*/
 /* Site footer: brand, links and copyright, Sabores background. */
 .site-footer {
   background: var(--brand-deep);
   border-top: 1px solid var(--line);
   margin-top: 8px;
-  
 }
 .site-footer-inner {
   max-width: 1180px;
@@ -1077,7 +1103,7 @@ form .btn-danger {
 } */
 .site-footer-tagline {
   margin: 8px 0 0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   color: #fff;
 }
@@ -1126,4 +1152,92 @@ form .btn-danger {
   width: auto;
   display: block;
   filter: brightness(0) invert(1);
+}
+
+/* Mobile layout for the restaurant panel. */
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .topbar .brand-sub {
+    display: none;
+  }
+  .panel-main {
+    padding: 16px 12px 36px;
+  }
+  .card {
+    padding: 16px;
+  }
+  .panel-wrap .field-row {
+    grid-template-columns: 1fr;
+  }
+  .cover-row {
+    flex-wrap: wrap;
+  }
+  .cover-thumb,
+  .cover-upload {
+    flex: 1 1 30%;
+    width: auto;
+    min-width: 84px;
+  }
+  .dish-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: 12px;
+  }
+  .dish-photo {
+    width: 56px;
+    height: 56px;
+  }
+  .dish-fields .field-row {
+    grid-template-columns: minmax(0, 1fr) 96px;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    flex: none;
+    white-space: nowrap;
+  }
+  .menu-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .amounts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .modal {
+    padding: 24px 18px 20px;
+  }
+  .site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.eliud-logo-img {
+  margin: 0 auto;
+}
+}
+
+/* Photo upload recommendation, under the cover thumbnails. */
+.photo-tip {
+  margin-top: 12px;
+  background: #222;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.photo-tip p {
+  margin: 0;
+  color: #c8c8c8;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.photo-tip strong {
+  color: #fff;
+}
+.photo-tip i {
+  color: var(--accent);
 }

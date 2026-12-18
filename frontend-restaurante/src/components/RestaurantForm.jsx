@@ -476,11 +476,17 @@ export default function RestaurantForm({
                 </label>
               }
             </div>
-            <p className="hint">
-              Sube hasta 3 fotos. Toca una foto para ponerla de portada. Por
-              ahora se guardan solo en este navegador; la subida al servidor
-              queda pendiente porque la API aún no tiene campo de foto.
-            </p>
+            <div className="photo-tip">
+              <p>
+                <i className="bi bi-camera"></i>{" "}
+                <strong>Para que tus fotos se vean bien:</strong> sube hasta 3,
+                horizontales, de al menos 1200 × 750 px en JPG. Pon el platillo
+                al centro, con luz natural y sin texto en la foto; deja libre la
+                parte de arriba, ahí va el letrero de abierto. La primera es tu
+                portada: elige tu platillo más antojable. Toca una foto para
+                ponerla de portada.
+              </p>
+            </div>
           </div>
         </section>
       }

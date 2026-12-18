@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import SearchBar from "./SearchBar";
 import "./Header.css";
+import saboresLogo from "../assets/sabores-logo.png";
 
 // Header component: green hero with brand, count, join link, theme toggle and search.
 // Props: count, search, onSearchChange, locationLabel, isLocated, onRequestLocation.
@@ -30,11 +31,12 @@ export default function Header({
       <div className="wrap">
         <div className="hero-top">
           <div className="brand">
-            <div className="brand-mark">
-              <i className="bi bi-shop"></i>
-            </div>
+            <img
+              className="brand-logo"
+              src={saboresLogo}
+              alt="Sabores del Barrio"
+            />
             <div>
-              <h1>Sabores del Barrio</h1>
               <p className="brand-meta">
                 <button
                   type="button"

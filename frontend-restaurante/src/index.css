@@ -50,6 +50,7 @@
 * {
   box-sizing: border-box;
 }
+
 html {
   scroll-behavior: smooth;
 }
@@ -60,6 +61,13 @@ body {
   font-family: "Public Sans", system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.5;
+}
+/* Responsive safeguards: nothing may overflow sideways. */
+html, body {
+  overflow-x: clip;
+}
+img {
+  max-width: 100%;
 }
 h1,
 h2,
