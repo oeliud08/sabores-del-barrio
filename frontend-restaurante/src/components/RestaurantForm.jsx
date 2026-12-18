@@ -9,13 +9,15 @@
 // The dashboard tabs only scroll to each section, they do not swap it.
 // Props: restaurant (null when creating), onSaved (reload the dashboard).
 import { useState, useEffect } from "react";
-import { createMyRestaurant, updateMyRestaurant } from "../services/api";
+import {
+  createMyRestaurant,
+  updateMyRestaurant,
+  uploadMyPhoto,
+  deleteMyPhoto,
+} from "../services/api";
 import { getCurrentLocation, reverseGeocode } from "../services/location";
 import {
-  loadPhotos,
-  readFilesAsDataUrls,
   MAX_PHOTOS,
-  SAMPLE_PHOTOS,
 } from "../services/photos";
 import "./AuthForm.css";
 
@@ -133,9 +135,15 @@ export default function RestaurantForm({
   const [editingName, setEditingName] = useState(isCreate);
   const [editingPhone, setEditingPhone] = useState(isCreate);
   const [editingEmail, setEditingEmail] = useState(isCreate);
-  const [photos, setPhotos] = useState(
-    () => (restaurant && restaurant.photos) || [],
+  const [photos, setPhotos] = useState(() =>
+    restaurant && restaurant.photo_files && restaurant.photo_files.length > 0
+      ? restaurant.photo_files
+      : ((restaurant && restaurant.photos) || []).map((image) => ({
+          id: null,
+          image,
+        })),
   );
+  const [pendingFiles, setPendingFiles] = useState([]);
   const [cover, setCover] = useState(0);
 
   const [selectedDays, setSelectedDays] = useState(() =>
@@ -147,20 +155,6 @@ export default function RestaurantForm({
       PAYMENT_OPTIONS,
     ),
   );
-  // When the restaurant arrives from the server (the dashboard loads it
-  // after the form is first drawn), fill the form with the saved values
-  // instead of leaving it blank.
-  // When the store arrives, load its saved photos. If the store has no
-  // saved photos yet but photos were uploaded before creating it (key
-  // 'new'), move them to the store's key instead of showing the samples.
-  useEffect(() => {
-    if (!restaurant) return;
-    setForm({ ...EMPTY, ...restaurant });
-    setSelectedDays(parseDays(restaurant.days));
-    setSelectedPayments(
-      parseOptions(restaurant.payment_methods, PAYMENT_OPTIONS),
-    );
-  }, [restaurant?.id]);
 
   // When the store arrives, load its saved photos by the store's real id.
   // Without this, the form keeps the samples loaded with id null ('new'),
@@ -175,11 +169,14 @@ export default function RestaurantForm({
     // Photos come from the API. One-time migration: if the API has none
     // yet but this browser has real uploads saved, adopt them so the
     // next save pushes them to the backend.
-    const apiPhotos = restaurant.photos || [];
-    const localUploads = loadPhotos(restaurant.id).filter(
-      (p) => !SAMPLE_PHOTOS.includes(p),
+
+    const files = restaurant.photo_files || [];
+
+    setPhotos(
+      files.length > 0
+        ? files
+        : (restaurant.photos || []).map((image) => ({ id: null, image })),
     );
-    setPhotos(apiPhotos.length > 0 ? apiPhotos : localUploads);
   }, [restaurant?.id]);
 
   function set(field, value) {
@@ -213,21 +210,50 @@ export default function RestaurantForm({
   }
 
   async function handleUploadPhotos(e) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    const urls = await readFilesAsDataUrls(files);
-    const next = [...photos, ...urls].slice(-MAX_PHOTOS);
-    setPhotos(next);
-    // Clear the input so the same file can be chosen again.
+    const files = Array.from(e.target.files || []).filter((f) =>
+      f.type.startsWith("image/"),
+    );
     e.target.value = "";
+    if (files.length === 0) return;
+    const room = MAX_PHOTOS - photos.length;
+    if (room <= 0) {
+      setError("Máximo 3 fotos por restaurante.");
+      return;
+    }
+    const chosen = files.slice(0, room);
+    if (isCreate) {
+      // No restaurant yet: keep the files and upload them right
+      // after creating it. Preview uses a temporary object URL.
+      setPendingFiles((prev) => [...prev, ...chosen]);
+      setPhotos((prev) => [
+        ...prev,
+        ...chosen.map((file) => ({
+          id: null,
+          image: URL.createObjectURL(file),
+        })),
+      ]);
+      return;
+    }
+    try {
+      for (const file of chosen) {
+        const saved = await uploadMyPhoto(file);
+        setPhotos((prev) => [...prev, saved]);
+      }
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
-  // Remove one photo. If it was the cover, the first one becomes the cover.
-  function handleRemovePhoto(index) {
-    setPhotos((prev) => {
-      setPhotos((prev) => prev.filter((_, i) => i !== index));
-      setCover((c) => (index <= c ? Math.max(0, c - 1) : c));
-    });
+  async function handleRemovePhoto(index) {
+    const photo = photos[index];
+    try {
+      if (photo.id) await deleteMyPhoto(photo.id);
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
+    setPhotos((prev) => prev.filter((_, i) => i !== index));
+    setCover((c) => (index <= c ? Math.max(0, c - 1) : c));
   }
 
   // Button: get the real location and fill the address from it.
@@ -270,12 +296,16 @@ export default function RestaurantForm({
     }
     setLoading(true);
     try {
-      // Photos travel inside the restaurant JSON to the backend, so the
-      // client and the panel both read them from the API.
+      // Photos are real files now: they never travel in this JSON.
+      const { photos: _ignored, photo_files: _ignoredFiles, ...data } = form;
       if (isCreate) {
-        await createMyRestaurant({ ...form, photos });
+        await createMyRestaurant(data);
+        for (const file of pendingFiles) {
+          await uploadMyPhoto(file);
+        }
+        setPendingFiles([]);
       } else {
-        await updateMyRestaurant({ ...form, photos });
+        await updateMyRestaurant(data);
       }
       onSaved();
     } catch (err) {
@@ -441,13 +471,13 @@ export default function RestaurantForm({
           <div className="field">
             <label>Foto de portada</label>
             <div className="cover-row">
-              {photos.map((src, i) => (
+              {photos.map((photo, i) => (
                 <div
-                  key={`${src.slice(0, 32)}-${i}`}
+                  key={photo.id || `${(photo.image || "").slice(0, 32)}-${i}`}
                   className={cover === i ? "cover-thumb on" : "cover-thumb"}
                 >
                   <img
-                    src={src}
+                    src={photo.image}
                     alt={`Foto ${i + 1}`}
                     onClick={() => setCover(i)}
                   />

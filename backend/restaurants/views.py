@@ -8,6 +8,15 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.views import APIView
 from datetime import timedelta
+from io import BytesIO
+from django.core.files.base import ContentFile
+from PIL import Image
+from .models import Restaurant, MenuItem, RestaurantEvent, RestaurantPhoto
+from .serializers import (
+    RestaurantSerializer,
+    MenuItemSerializer,
+    RestaurantPhotoSerializer,
+)
 import math
 
 #? Public list: any client can see all restaurants.
@@ -223,3 +232,64 @@ class MyRestaurantStatsView(APIView):
                 if top_dish else None
             ),
         })
+
+# Private photo upload: the owner uploads ONE cover photo as a file.
+# The image is resized and compressed on the server, then stored
+# under media/. Max 3 photos per restaurant.
+class MyRestaurantPhotoUploadView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        restaurant = get_object_or_404(Restaurant, owner=request.user)
+        if restaurant.photo_files.count() >= 3:
+            return Response(
+                {'error': 'Máximo 3 fotos por restaurante.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        uploaded = request.FILES.get('image')
+        if not uploaded:
+            return Response(
+                {'error': 'Falta el archivo de imagen.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            image = Image.open(uploaded)
+            image = image.convert('RGB')
+        except Exception:
+            return Response(
+                {'error': 'El archivo no es una imagen válida.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # Resize to max 1200 px wide, keep aspect ratio.
+        image.thumbnail((1200, 1200))
+        buffer = BytesIO()
+        image.save(buffer, format='JPEG', quality=80, optimize=True)
+        position = restaurant.photo_files.count()
+        photo = RestaurantPhoto(restaurant=restaurant, position=position)
+        photo.image.save(
+            f'restaurant-{restaurant.id}-{position}.jpg',
+            ContentFile(buffer.getvalue()),
+            save=True,
+        )
+        serializer = RestaurantPhotoSerializer(
+            photo, context={'request': request}
+        )
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# Private photo delete: only the owner can delete their own photo.
+# The file is removed from disk too, and positions are re-numbered.
+class MyRestaurantPhotoDeleteView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request, pk):
+        photo = get_object_or_404(
+            RestaurantPhoto, pk=pk, restaurant__owner=request.user
+        )
+        restaurant = photo.restaurant
+        photo.image.delete(save=False)
+        photo.delete()
+        for index, remaining in enumerate(restaurant.photo_files.all()):
+            remaining.position = index
+            remaining.save(update_fields=['position'])
+        return Response(status=status.HTTP_204_NO_CONTENT)

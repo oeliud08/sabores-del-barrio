@@ -8,6 +8,8 @@ from .views import (
     MyMenuItemDetailView,
     TrackRestaurantEventView,
     MyRestaurantStatsView,
+    MyRestaurantPhotoUploadView,
+    MyRestaurantPhotoDeleteView,
 )
 
 # URL patterns for the restaurants API.
@@ -29,5 +31,8 @@ urlpatterns = [
     # Public anonymous events: POST /api/restaurants/1/events/
     path('<int:pk>/events/', TrackRestaurantEventView.as_view(), name='restaurant-events'),
     path('<int:pk>/', RestaurantDetailView.as_view(), name='restaurant-detail'),
-    
+    # Private photos: POST /api/restaurants/my/photos/
+    path('my/photos/', MyRestaurantPhotoUploadView.as_view(), name='my-photo-upload'),
+    # Private photo delete: DELETE /api/restaurants/my/photos/1/
+    path('my/photos/<int:pk>/', MyRestaurantPhotoDeleteView.as_view(), name='my-photo-delete'),
 ]

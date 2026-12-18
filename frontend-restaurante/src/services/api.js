@@ -174,3 +174,27 @@ export async function deleteMenuItem(id) {
   if (!res.ok) return handleResponse(res);
   return true;
 }
+
+// Upload ONE cover photo as a real file (multipart).
+// Do NOT set Content-Type: the browser adds it with the boundary.
+export async function uploadMyPhoto(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  const token = getToken();
+  const res = await fetch(`${API_URL}/restaurants/my/photos/`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Token ${token}` } : {},
+    body: formData,
+  });
+  return handleResponse(res);
+}
+
+// Delete one cover photo by id. The backend removes the file too.
+export async function deleteMyPhoto(id) {
+  const res = await fetch(`${API_URL}/restaurants/my/photos/${id}/`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) return handleResponse(res);
+  return true;
+}

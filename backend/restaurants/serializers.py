@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Restaurant, MenuItem
+from .models import Restaurant, MenuItem, RestaurantPhoto
 
 
 # Converts a MenuItem model into JSON for React.
@@ -13,6 +13,13 @@ class MenuItemSerializer(serializers.ModelSerializer):
         ]
 
 
+# One cover photo file, with its id so the panel can delete it.
+class RestaurantPhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RestaurantPhoto
+        fields = ['id', 'image', 'position']
+
+
 # Converts a Restaurant model into JSON for React.
 # menu_items: the nested list of dishes for this restaurant.
 # read_only: React receives the menu, it does not send it here.
@@ -20,29 +27,44 @@ class MenuItemSerializer(serializers.ModelSerializer):
 # The frontend must NOT send owner.
 class RestaurantSerializer(serializers.ModelSerializer):
     menu_items = MenuItemSerializer(many=True, read_only=True)
+    # photo_files: detail with ids, so the panel can delete one photo.
+    photo_files = RestaurantPhotoSerializer(many=True, read_only=True)
+    # photos: list of image URLs from real files.
+    # Falls back to the old base64 list while old data exists,
+    # so nothing breaks during the migration.
+    photos = serializers.SerializerMethodField()
+
+    def get_photos(self, obj):
+        request = self.context.get('request')
+        urls = []
+        for photo in obj.photo_files.all():
+            url = photo.image.url
+            urls.append(request.build_absolute_uri(url) if request else url)
+        return urls or (obj.photos or [])
 
     class Meta:
         model = Restaurant
         fields = [
-        'id',
-        'owner',
-        'name',
-        'description',
-        'category',
-        'address',
-        'latitude',
-        'longitude',
-        'location_label',
-        'photos',
-        'whatsapp',
-        'email',
-        'opens_at',
-        'closes_at',
-        'days',
-        'delivery_info',
-        'payment_methods',
-        'is_open',
-        'created_at',
-        'menu_items',
-    ]
+            'id',
+            'owner',
+            'name',
+            'description',
+            'category',
+            'address',
+            'latitude',
+            'longitude',
+            'location_label',
+            'photos',
+            'photo_files',
+            'whatsapp',
+            'email',
+            'opens_at',
+            'closes_at',
+            'days',
+            'delivery_info',
+            'payment_methods',
+            'is_open',
+            'created_at',
+            'menu_items',
+        ]
         read_only_fields = ['owner', 'created_at']

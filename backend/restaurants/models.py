@@ -96,3 +96,19 @@ class RestaurantEvent(models.Model):
 
     def __str__(self):
         return f'{self.restaurant.name} · {self.event_type}'
+    
+class RestaurantPhoto(models.Model):
+    # One cover photo of a restaurant, stored as a real file.
+    # position 0 is the cover (Portada) shown first in the catalog.
+    restaurant = models.ForeignKey(
+        Restaurant, on_delete=models.CASCADE, related_name='photo_files'
+    )
+    image = models.ImageField(upload_to='restaurants/%Y/%m/')
+    position = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['position', 'id']
+
+    def __str__(self):
+        return f'{self.restaurant.name} photo {self.position}'
