@@ -1,7 +1,7 @@
 // API client for the restaurant owner app.
 // The token is stored in localStorage after login/register
 // and sent as "Authorization: Token <token>" on private requests.
-const API_URL = 'http://127.0.0.1:8000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
 const TOKEN_KEY = 'sabores_token';
 
 export function getToken() {
