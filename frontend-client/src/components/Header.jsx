@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import SearchBar from "./SearchBar";
 import "./Header.css";
-import saboresLogo from "../assets/sabores-logo.png";
+import saboresLogo from "../assets/sabores-logo.svg";
 
 // Header component: green hero with brand, count, join link, theme toggle and search.
 // Props: count, search, onSearchChange, locationLabel, isLocated, onRequestLocation.
