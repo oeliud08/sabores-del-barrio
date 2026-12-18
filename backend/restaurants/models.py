@@ -21,7 +21,8 @@ class Restaurant(models.Model):
     # Cover photos as a list of image data URLs, sent inside the
     # restaurant JSON. Single source of truth: the client and the panel
     # both read them from the API, no localStorage copies.
-    photos = models.JSONField(default=list, blank=True)
+    #TODO: delete line below 
+    #! photos = models.JSONField(default=list, blank=True)
     whatsapp = models.CharField(max_length=20)
     email = models.EmailField(blank=True)
     opens_at = models.TimeField()

@@ -40,7 +40,7 @@ class RestaurantSerializer(serializers.ModelSerializer):
         for photo in obj.photo_files.all():
             url = photo.image.url
             urls.append(request.build_absolute_uri(url) if request else url)
-        return urls or (obj.photos or [])
+        return urls
 
     class Meta:
         model = Restaurant
