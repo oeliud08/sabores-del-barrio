@@ -55,7 +55,7 @@ export default function Header({
             <span className="locales-pill">
               <strong>{count}</strong> locales
             </span>
-            <a className="btn-join" href="http://localhost:5173/">
+            <a className="btn-join"   href={import.meta.env.VITE_RESTAURANTE_URL || "http://localhost:5174/"}>
               Sumar mi negocio
             </a>
             <button

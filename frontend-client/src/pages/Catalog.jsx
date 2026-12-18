@@ -297,7 +297,13 @@ export default function Catalog() {
           </div>
           <nav className="site-footer-links">
             <a href="#">Catálogo</a>
-            <a href="http://localhost:5174/">Sumar mi negocio</a>
+            <a
+              href={
+                import.meta.env.VITE_RESTAURANTE_URL || "http://localhost:5174/"
+              }
+            >
+              Sumar mi negocio
+            </a>
             <a
               href="https://eliudsystems.onrender.com/#inicio"
               target="_blank"
@@ -312,7 +318,7 @@ export default function Catalog() {
               href="https://eliudsystems.onrender.com/#inicio"
               target="_blank"
               rel="noreferrer"
-              style={{color: '#fff'}}
+              style={{ color: "#fff" }}
             >
               EliudSystems
             </a>
