@@ -22,7 +22,11 @@ import math
 #? Public list: any client can see all restaurants.
 #! No login required. Used by the client catalog page.
 class RestaurantListView(generics.ListAPIView):
-    queryset = Restaurant.objects.all().order_by('name')
+    queryset = (
+        Restaurant.objects.all()
+        .prefetch_related('menu_items', 'photo_files')
+        .order_by('name')
+    )
     serializer_class = RestaurantSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -30,7 +34,7 @@ class RestaurantListView(generics.ListAPIView):
 # Public detail: any client can see one restaurant with its menu.
 # No login required. Used when the client clicks a card.
 class RestaurantDetailView(generics.RetrieveAPIView):
-    queryset = Restaurant.objects.all()
+    queryset = Restaurant.objects.all().prefetch_related('menu_items', 'photo_files')
     serializer_class = RestaurantSerializer
     permission_classes = [permissions.AllowAny]
 
@@ -60,7 +64,10 @@ class MyRestaurantView(generics.RetrieveUpdateAPIView):
     # The dashboard uses that 404 to show the create-restaurant form.
     def get_object(self):
         try:
-            return Restaurant.objects.get(owner=self.request.user)
+            return (
+                Restaurant.objects.prefetch_related('menu_items', 'photo_files')
+                .get(owner=self.request.user)
+            )
         except Restaurant.DoesNotExist:
             raise Http404('Aún no tienes un restaurante dado de alta.')
 
@@ -260,14 +267,14 @@ class MyRestaurantPhotoUploadView(APIView):
                 {'error': 'El archivo no es una imagen válida.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        # Resize to max 1200 px wide, keep aspect ratio.
-        image.thumbnail((1200, 1200))
+        # Card/detail photos do not need 1200 px: 1000 px WebP is lighter.
+        image.thumbnail((1000, 1000))
         buffer = BytesIO()
-        image.save(buffer, format='JPEG', quality=80, optimize=True)
+        image.save(buffer, format='WEBP', quality=78, method=6)
         position = restaurant.photo_files.count()
         photo = RestaurantPhoto(restaurant=restaurant, position=position)
         photo.image.save(
-            f'restaurant-{restaurant.id}-{position}.jpg',
+            f'restaurant-{restaurant.id}-{position}.webp',
             ContentFile(buffer.getvalue()),
             save=True,
         )

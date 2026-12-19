@@ -124,11 +124,31 @@ export default function Catalog() {
           setLoading(false);
         });
     };
+    let timer = null;
+    const startPolling = () => {
+      if (timer !== null) return;
+      timer = setInterval(load, 30000);
+    };
+    const stopPolling = () => {
+      if (timer === null) return;
+      clearInterval(timer);
+      timer = null;
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        stopPolling();
+      } else {
+        load();
+        startPolling();
+      }
+    };
     load();
-    const timer = setInterval(load, 30000);
+    if (document.visibilityState !== "hidden") startPolling();
+    document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       alive = false;
-      clearInterval(timer);
+      stopPolling();
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
   // Distance from the client to each restaurant, in km.
@@ -189,8 +209,6 @@ export default function Catalog() {
     });
   }, [filtered]);
 
-  if (loading) return <p>Cargando restaurantes...</p>;
-  if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
@@ -221,19 +239,38 @@ export default function Catalog() {
           </span>
         </div>
 
+        {loading ? (
+          <div className="grid" aria-busy="true" aria-label="Cargando restaurantes">
+            {[0, 1, 2].map((item) => (
+              <div className="card-skeleton" key={item}>
+                <div className="skeleton-photo" />
+                <div className="skeleton-line skeleton-line-short" />
+                <div className="skeleton-line" />
+                <div className="skeleton-line skeleton-line-medium" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="empty" role="alert">
+            <h3>No se pudo cargar la lista de restaurantes</h3>
+            <p>{error}</p>
+          </div>
+        ) : (
         <div className="grid">
-          {sorted.map((restaurant) => (
+          {sorted.map((restaurant, index) => (
             <RestaurantCard
               key={restaurant.id}
               restaurant={restaurant}
               distance={restaurant.distance}
               onClick={() => openDetail(restaurant)}
               onWhatsApp={openThanks}
+              priority={index === 0}
             />
           ))}
         </div>
+        )}
 
-        {sorted.length === 0 && (
+        {!loading && !error && sorted.length === 0 && (
           <div className="empty">
             <h3>Nada con ese antojo por aquí</h3>
             <p>No encontramos negocios con esa búsqueda o filtro.</p>
@@ -286,6 +323,8 @@ export default function Catalog() {
               rel="noreferrer"
             >
               <img
+                loading="lazy"
+                decoding="async"
                 className="eliud-logo-img"
                 src={eliudSystemsLogo}
                 alt="EliudSystems"

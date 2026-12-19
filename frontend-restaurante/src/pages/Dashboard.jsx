@@ -16,7 +16,7 @@ import RestaurantForm from "../components/RestaurantForm";
 import MenuEditor from "../components/MenuEditor";
 import "./Dashboard.css";
 import eliudSystemsLogo from "../assets/eliudsystems-logo.png";
-import saboresLogo from "../assets/sabores-logo.png";
+import saboresLogo from "../assets/sabores-logo.svg";
 
 const TABS = [
   { id: "panel", label: "Panel" },
@@ -75,6 +75,8 @@ function Preview({ restaurant, menu, photos, onSimulate }) {
                       className="preview-photo"
                       src={src}
                       alt={restaurant.name}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      decoding="async"
                     />
                   </div>
                 ))}
@@ -292,7 +294,7 @@ export default function Dashboard({ onLogout }) {
         {restaurant && (
           <section className="card header-card">
             {cover && (
-              <img className="header-photo" src={cover} alt={restaurant.name} />
+              <img className="header-photo" src={cover} alt={restaurant.name} loading="lazy" decoding="async" />
             )}
             <div className="header-info">
               <div className="preview-cat">{restaurant.category}</div>

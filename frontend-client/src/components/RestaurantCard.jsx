@@ -2,12 +2,13 @@ import "./RestaurantCard.css";
 import { useState, useEffect } from "react";
 
 export default function RestaurantCard({ 
-  restaurant, onClick, distance, onWhatsApp }) {
+  restaurant, onClick, distance, onWhatsApp, priority = false }) {
   const prices = restaurant.menu_items.map((item) => Number(item.price));
   const minPrice = prices.length ? Math.min(...prices) : null;
   const maxPrice = prices.length ? Math.max(...prices) : null;
   const slides = restaurant.photos || [];
   const [active, setActive] = useState(0);
+  const [loadedThrough, setLoadedThrough] = useState(0);
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
     `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
@@ -15,11 +16,19 @@ export default function RestaurantCard({
   const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
 
   useEffect(() => {
+    setActive(0);
+    setLoadedThrough(0);
+  }, [restaurant.id]);
+
+  useEffect(() => {
     if (slides.length <= 1) return;
-    const timer = setInterval(
-      () => setActive((a) => (a + 1) % slides.length),
-      5000,
-    );
+    const timer = setInterval(() => {
+      setActive((current) => {
+        const next = (current + 1) % slides.length;
+        setLoadedThrough((loaded) => Math.max(loaded, next));
+        return next;
+      });
+    }, 5000);
     return () => clearInterval(timer);
   }, [slides.length]);
 
@@ -33,11 +42,16 @@ export default function RestaurantCard({
                 key={i}
                 className={`carousel-item ${i === active ? "active" : ""}`}
               >
-                <img
-                  src={src}
-                  className="card-photo-img"
-                  alt={restaurant.name}
-                />
+                {i <= loadedThrough && (
+                  <img
+                    src={src}
+                    className="card-photo-img"
+                    alt={restaurant.name}
+                    loading={i === 0 && priority ? "eager" : "lazy"}
+                    fetchPriority={i === 0 && priority ? "high" : "auto"}
+                    decoding="async"
+                  />
+                )}
               </div>
             ))}
           </div>

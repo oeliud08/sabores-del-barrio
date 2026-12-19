@@ -85,7 +85,9 @@ export default function RestaurantDetail({
                     src={src}
                     className="detail-photo"
                     alt={restaurant.name}
-                  ></img>
+                    loading={i === 0 ? "eager" : "lazy"}
+                    decoding="async"
+                  />
                 </div>
               ))}
             </div>

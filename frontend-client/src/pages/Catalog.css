@@ -186,3 +186,12 @@
     filter: brightness(0) invert(1);
   }
 } */
+/* Loading skeleton: page structure paints before the API responds. */
+.card-skeleton { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); padding-bottom: 18px; }
+.skeleton-photo, .skeleton-line { background: var(--bg-soft); animation: skeleton-pulse 1.2s ease-in-out infinite alternate; }
+.skeleton-photo { aspect-ratio: 16 / 10; margin-bottom: 18px; }
+.skeleton-line { height: 14px; margin: 12px 18px 0; border-radius: 999px; }
+.skeleton-line-short { width: 32%; }
+.skeleton-line-medium { width: 62%; }
+@keyframes skeleton-pulse { from { opacity: .55; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-photo, .skeleton-line { animation: none; } }
