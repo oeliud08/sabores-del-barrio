@@ -1271,3 +1271,7 @@ form .btn-danger {
   .dish-upload-box i { font-size:1.1rem; }
   .dish-photo-change { font-size:.6rem; padding:5px 1px; }
 }
+
+/* Dish description character counter. */
+.char-counter { display:block; text-align:right; margin-top:4px; font-size:.72rem; color:var(--ink-soft, #9a9186); }
+.char-counter.is-near-limit { color:#f08a3c; font-weight:700; }

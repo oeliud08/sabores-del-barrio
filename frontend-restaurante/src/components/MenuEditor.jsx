@@ -7,8 +7,22 @@ import { useEffect, useState } from 'react';
 import { createMenuItem, updateMenuItem, deleteMenuItem, uploadMenuItemPhoto, deleteMenuItemPhoto } from '../services/api';
 import './AuthForm.css';
 
+const DESCRIPTION_MAX_LENGTH = 120;
+
 const EMPTY = { name: '', description: '', price: '', is_daily_special: false, is_available: true, is_sold_out: false };
 
+
+
+// Character counter for the dish description, with a warning near the limit.
+function DescriptionCounter({ value }) {
+  const length = (value || '').length;
+  const nearLimit = length >= DESCRIPTION_MAX_LENGTH - 15;
+  return (
+    <small className={nearLimit ? 'char-counter is-near-limit' : 'char-counter'} aria-live="polite">
+      {length}/{DESCRIPTION_MAX_LENGTH}
+    </small>
+  );
+}
 
 // One editable dish card.
 function DishCard({ item, onChanged, onError }) {
@@ -123,7 +137,8 @@ function DishCard({ item, onChanged, onError }) {
         </div>
         <div className="field">
           <label>Descripción (opcional)</label>
-          <input type="text" value={form.description} onChange={(e) => set('description', e.target.value)} />
+          <input type="text" value={form.description} maxLength={DESCRIPTION_MAX_LENGTH} onChange={(e) => set('description', e.target.value)} />
+          <DescriptionCounter value={form.description} />
         </div>
         <div className="dish-actions">
           <button
@@ -250,7 +265,8 @@ export default function MenuEditor({ menu, onChanged }) {
           </div>
           <div className="field">
             <label>Descripción (opcional)</label>
-            <input type="text" value={form.description} onChange={(e) => set('description', e.target.value)} />
+            <input type="text" value={form.description} maxLength={DESCRIPTION_MAX_LENGTH} onChange={(e) => set('description', e.target.value)} />
+            <DescriptionCounter value={form.description} />
           </div>
           <div className="field">
             <label>
