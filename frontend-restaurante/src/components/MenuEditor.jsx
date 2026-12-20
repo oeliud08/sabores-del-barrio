@@ -3,7 +3,7 @@
 // an "Agotado hoy" switch that saves at once, and a "Quitar" button.
 // A new-dish card at the end adds a platillo. Saving a card sends it to the API.
 // Props: menu (array from getMyMenu), onChanged (reload the menu in Dashboard).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createMenuItem, updateMenuItem, deleteMenuItem, uploadMenuItemPhoto, deleteMenuItemPhoto } from '../services/api';
 import './AuthForm.css';
 
@@ -91,18 +91,23 @@ function DishCard({ item, onChanged, onError }) {
     <div className="dish-card">
       <div className="dish-photo-wrap">
         {item.image ? (
-          <img className="dish-photo" src={item.image} alt={item.name} loading="lazy" decoding="async" />
+          <>
+            <img className="dish-photo" src={item.image} alt={item.name} loading="lazy" decoding="async" />
+            <label className="dish-photo-change">
+              <i className="bi bi-cloud-upload" aria-hidden="true"></i>
+              <span>{photoBusy ? 'Subiendo...' : 'Cambiar foto'}</span>
+              <input type="file" accept="image/*" onChange={handlePhotoChange} disabled={photoBusy} hidden />
+            </label>
+            <button type="button" className="dish-photo-remove" onClick={handlePhotoDelete} disabled={photoBusy}>
+              Quitar foto
+            </button>
+          </>
         ) : (
-          <div className="dish-photo dish-photo-empty" aria-hidden="true"><i className="bi bi-image"></i></div>
-        )}
-        <label className="dish-photo-btn">
-          {photoBusy ? 'Subiendo...' : item.image ? 'Cambiar foto' : 'Agregar foto'}
-          <input type="file" accept="image/*" onChange={handlePhotoChange} disabled={photoBusy} hidden />
-        </label>
-        {item.image && (
-          <button type="button" className="dish-photo-remove" onClick={handlePhotoDelete} disabled={photoBusy}>
-            Quitar foto
-          </button>
+          <label className="dish-upload-box">
+            <i className="bi bi-cloud-upload" aria-hidden="true"></i>
+            <span>{photoBusy ? 'Subiendo...' : 'Subir foto'}</span>
+            <input type="file" accept="image/*" onChange={handlePhotoChange} disabled={photoBusy} hidden />
+          </label>
         )}
       </div>
       <div className="dish-fields">
@@ -147,6 +152,25 @@ export default function MenuEditor({ menu, onChanged }) {
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [newPhoto, setNewPhoto] = useState(null);
+  const [newPhotoPreview, setNewPhotoPreview] = useState('');
+
+  // Local preview for the optional photo of a dish that does not exist yet.
+  useEffect(() => {
+    if (!newPhoto) {
+      setNewPhotoPreview('');
+      return undefined;
+    }
+    const previewUrl = URL.createObjectURL(newPhoto);
+    setNewPhotoPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [newPhoto]);
+
+  function handleNewPhotoChange(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (file) setNewPhoto(file);
+  }
 
   function set(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
@@ -157,8 +181,22 @@ export default function MenuEditor({ menu, onChanged }) {
     setError('');
     setLoading(true);
     try {
-      await createMenuItem({ ...form, price: Number(form.price) });
+      const created = await createMenuItem({ ...form, price: Number(form.price) });
+      // The dish already exists at this point: a photo failure must not
+      // look like the whole dish failed, and the owner can retry from
+      // the "Subir foto" box on the new dish card.
+      if (newPhoto) {
+        try {
+          await uploadMenuItemPhoto(created.id, newPhoto);
+        } catch (photoErr) {
+          setError(
+            `El platillo se creó, pero la foto no se subió: ${photoErr.message} ` +
+            'Puedes reintentarlo con "Subir foto" en su tarjeta.',
+          );
+        }
+      }
       setForm(EMPTY);
+      setNewPhoto(null);
       onChanged();
     } catch (err) {
       setError(err.message);
@@ -178,6 +216,27 @@ export default function MenuEditor({ menu, onChanged }) {
       </div>
 
       <form onSubmit={handleSubmit} className="dish-card dish-new">
+        <div className="dish-photo-wrap">
+          {newPhotoPreview ? (
+            <>
+              <img className="dish-photo" src={newPhotoPreview} alt="Vista previa del platillo nuevo" />
+              <label className="dish-photo-change">
+                <i className="bi bi-cloud-upload" aria-hidden="true"></i>
+                <span>Cambiar foto</span>
+                <input type="file" accept="image/*" onChange={handleNewPhotoChange} disabled={loading} hidden />
+              </label>
+              <button type="button" className="dish-photo-remove" onClick={() => setNewPhoto(null)} disabled={loading}>
+                Quitar foto
+              </button>
+            </>
+          ) : (
+            <label className="dish-upload-box">
+              <i className="bi bi-cloud-upload" aria-hidden="true"></i>
+              <span>Subir foto</span>
+              <input type="file" accept="image/*" onChange={handleNewPhotoChange} disabled={loading} hidden />
+            </label>
+          )}
+        </div>
         <div className="dish-fields">
           <div className="field-row">
             <div className="field">
