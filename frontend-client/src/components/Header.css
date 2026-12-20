@@ -128,29 +128,89 @@
   display: block;
 }
 
-/* Mobile: hero group centered, logo on top. */
+/* Mobile only: compact hero order (brand/theme, search, join/count, tag).
+   Desktop and tablet keep the layout above. */
 @media (max-width: 640px) {
-  .hero-top {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+  .hero {
+    padding: 16px 0 18px;
+  }
+  .hero .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand theme"
+      "search search"
+      "join locales"
+      "tag tag";
+    column-gap: 10px;
+    row-gap: 12px;
+    align-items: start;
+  }
+  /* Let the nested groups participate in the mobile grid order. */
+  .hero-top,
+  .hero-actions {
+    display: contents;
   }
   .brand {
+    grid-area: brand;
     flex-direction: column;
-    align-items: center;
-    gap: 10px;
+    align-items: flex-start;
+    gap: 7px;
+    text-align: left;
   }
   .brand-logo {
-    height: 56px;
-    margin: 0 auto;
+    height: 48px;
+    margin: 0;
   }
   .brand-meta {
+    font-size: 0.9rem;
+    text-align: left;
+  }
+  .brand-meta-suffix {
+    display: none;
+  }
+  .btn-theme {
+    grid-area: theme;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+  }
+  .btn-theme-label {
+    display: none;
+  }
+  .hero .searchbar {
+    grid-area: search;
+    margin-top: 2px;
+  }
+  .btn-join {
+    grid-area: join;
+    justify-content: center;
+    min-height: 48px;
+    border-radius: 13px;
+    padding: 12px 14px;
+    background: var(--accent);
+    color: #fff;
     text-align: center;
   }
-  .hero-actions {
-    justify-content: center;
+  .locales-pill {
+    grid-area: locales;
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    border-radius: 13px;
+    padding: 12px 14px;
+    white-space: nowrap;
   }
   .hero-tag {
+    grid-area: tag;
+    margin: 0;
     text-align: center;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: #cfe8d8;
   }
 }
