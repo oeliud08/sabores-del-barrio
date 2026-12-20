@@ -1241,3 +1241,8 @@ form .btn-danger {
 .photo-tip i {
   color: var(--accent);
 }
+
+.dish-photo-wrap { display:flex; flex-direction:column; gap:6px; align-items:stretch; }
+.dish-photo-empty { display:grid; place-items:center; background:#2a251f; color:#f08a3c; font-size:24px; }
+.dish-photo-btn { font-size:.72rem; font-weight:800; text-align:center; cursor:pointer; color:#ffb26b; }
+.dish-photo-remove { border:0; background:transparent; color:#f87171; font-size:.72rem; font-weight:700; cursor:pointer; padding:0; }

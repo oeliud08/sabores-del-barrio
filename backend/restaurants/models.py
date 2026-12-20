@@ -52,6 +52,9 @@ class MenuItem(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=7, decimal_places=2)
+    # Dish photo shown to clients in the menu. Optional: dishes
+    # without one render a placeholder of the same size.
+    image = models.ImageField(upload_to='menu/%Y/%m/', blank=True, null=True)
     is_daily_special = models.BooleanField(default=False)
     is_available = models.BooleanField(default=True)
     is_sold_out = models.BooleanField(default=False)

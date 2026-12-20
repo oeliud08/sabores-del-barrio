@@ -152,43 +152,60 @@ export default function RestaurantDetail({
           </div>
           <ul className="menu-list">
             {restaurant.menu_items.map((item) => (
-              <li key={item.id}>
-                <div className="menu-row">
-                  <div className="menu-info">
+              <li key={item.id} className={item.is_sold_out ? "menu-card is-sold-out" : "menu-card"}>
+                {item.image ? (
+                  <img
+                    className="menu-dish-photo"
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    decoding="async"
+                    width="92"
+                    height="92"
+                  />
+                ) : (
+                  <div className="menu-dish-photo menu-dish-photo-empty" aria-hidden="true">
+                    <i className="bi bi-image"></i>
+                  </div>
+                )}
+                <div className="menu-card-body">
+                  <div className="menu-card-top">
                     <strong>
                       {item.name}
                       {item.is_daily_special ? " · Menú del día" : ""}
-                      {item.is_sold_out ? " (Agotado)" : ""}
                     </strong>
-                    <span>${Number(item.price).toFixed(2)}</span>
+                    <span className="menu-price">${Number(item.price).toFixed(2)}</span>
                   </div>
-                  {item.is_sold_out ? (
-                    <span className="soldout-pill">Agotado</span>
-                  ) : (
-                    item.is_available && (
-                      <div className="qty-stepper">
-                        <button
-                          type="button"
-                          className="qty-btn"
-                          onClick={() => changeQty(item.id, -1)}
-                          aria-label="Quitar uno"
-                        >
-                          −
-                        </button>
-                        <strong className="qty-count">
-                          {quantities[item.id] || 0}
-                        </strong>
-                        <button
-                          type="button"
-                          className="qty-btn qty-plus"
-                          onClick={() => changeQty(item.id, 1)}
-                          aria-label="Agregar uno"
-                        >
-                          +
-                        </button>
-                      </div>
-                    )
-                  )}
+                  {item.description && <p className="menu-desc">{item.description}</p>}
+                  <div className="menu-card-actions">
+                    {item.is_sold_out ? (
+                      <span className="soldout-pill">Agotado hoy</span>
+                    ) : (
+                      item.is_available && (
+                        <div className="qty-stepper">
+                          <button
+                            type="button"
+                            className="qty-btn"
+                            onClick={() => changeQty(item.id, -1)}
+                            aria-label="Quitar uno"
+                          >
+                            −
+                          </button>
+                          <strong className="qty-count">
+                            {quantities[item.id] || 0}
+                          </strong>
+                          <button
+                            type="button"
+                            className="qty-btn qty-plus"
+                            onClick={() => changeQty(item.id, 1)}
+                            aria-label="Agregar uno"
+                          >
+                            +
+                          </button>
+                        </div>
+                      )
+                    )}
+                  </div>
                 </div>
               </li>
             ))}

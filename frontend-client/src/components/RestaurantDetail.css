@@ -387,3 +387,31 @@
   border-radius: 999px;
   padding: 6px 14px;
 }
+/* Dish cards with photo (Propuesta A): 92px square photo left,
+   name/price/description right, stepper bottom right. */
+.menu-list { display:grid; gap:10px; margin-top:12px; }
+.menu-list li.menu-card {
+  display:flex; gap:13px; align-items:stretch;
+  padding:12px; border:1px solid rgba(255,255,255,.08);
+  border-radius:18px; background:rgba(255,255,255,.035);
+}
+.menu-dish-photo {
+  width:92px; height:92px; flex:0 0 92px;
+  object-fit:cover; border-radius:14px; display:block;
+}
+.menu-dish-photo-empty {
+  display:grid; place-items:center;
+  background:linear-gradient(135deg,#3a3128,#241f1a);
+  color:#f08a3c; font-size:28px;
+}
+.menu-card.is-sold-out .menu-dish-photo { filter:grayscale(1); opacity:.65; }
+.menu-card-body { flex:1; min-width:0; display:flex; flex-direction:column; }
+.menu-card-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.menu-card-top strong { line-height:1.25; }
+.menu-price { color:#ffb26b; font-weight:900; white-space:nowrap; }
+.menu-desc { margin:6px 0 10px; color:#c9beb0; font-size:.92rem; font-weight:600; line-height:1.4; }
+.menu-card-actions { margin-top:auto; display:flex; justify-content:flex-end; }
+@media (max-width:420px) {
+  .menu-dish-photo { width:80px; height:80px; flex-basis:80px; }
+  .menu-list li.menu-card { padding:10px; gap:11px; }
+}

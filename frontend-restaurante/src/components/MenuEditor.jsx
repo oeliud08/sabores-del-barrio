@@ -4,19 +4,14 @@
 // A new-dish card at the end adds a platillo. Saving a card sends it to the API.
 // Props: menu (array from getMyMenu), onChanged (reload the menu in Dashboard).
 import { useState } from 'react';
-import { createMenuItem, updateMenuItem, deleteMenuItem } from '../services/api';
+import { createMenuItem, updateMenuItem, deleteMenuItem, uploadMenuItemPhoto, deleteMenuItemPhoto } from '../services/api';
 import './AuthForm.css';
 
 const EMPTY = { name: '', description: '', price: '', is_daily_special: false, is_available: true, is_sold_out: false };
 
-const DISH_PHOTOS = [
-  'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=200&q=80',
-  'https://images.unsplash.com/photo-1599974579688-8dbdd335c77f?auto=format&fit=crop&w=200&q=80',
-  'https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=200&q=80',
-];
 
 // One editable dish card.
-function DishCard({ item, index, onChanged, onError }) {
+function DishCard({ item, onChanged, onError }) {
   const [form, setForm] = useState({
     name: item.name,
     description: item.description || '',
@@ -26,6 +21,7 @@ function DishCard({ item, index, onChanged, onError }) {
     is_sold_out: item.is_sold_out,
   });
   const [saving, setSaving] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [saved, setSaved] = useState('');
 
   function set(field, value) {
@@ -54,6 +50,33 @@ function DishCard({ item, index, onChanged, onError }) {
     await save({ is_sold_out: next });
   }
 
+  async function handlePhotoChange(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      await uploadMenuItemPhoto(item.id, file);
+      onChanged();
+    } catch (err) {
+      onError(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function handlePhotoDelete() {
+    setPhotoBusy(true);
+    try {
+      await deleteMenuItemPhoto(item.id);
+      onChanged();
+    } catch (err) {
+      onError(err.message);
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   async function handleDelete() {
     if (!window.confirm(`¿Quitar "${item.name}" del menú?`)) return;
     try {
@@ -66,7 +89,22 @@ function DishCard({ item, index, onChanged, onError }) {
 
   return (
     <div className="dish-card">
-      <img className="dish-photo" src={DISH_PHOTOS[index % DISH_PHOTOS.length]} alt={item.name} />
+      <div className="dish-photo-wrap">
+        {item.image ? (
+          <img className="dish-photo" src={item.image} alt={item.name} loading="lazy" decoding="async" />
+        ) : (
+          <div className="dish-photo dish-photo-empty" aria-hidden="true"><i className="bi bi-image"></i></div>
+        )}
+        <label className="dish-photo-btn">
+          {photoBusy ? 'Subiendo...' : item.image ? 'Cambiar foto' : 'Agregar foto'}
+          <input type="file" accept="image/*" onChange={handlePhotoChange} disabled={photoBusy} hidden />
+        </label>
+        {item.image && (
+          <button type="button" className="dish-photo-remove" onClick={handlePhotoDelete} disabled={photoBusy}>
+            Quitar foto
+          </button>
+        )}
+      </div>
       <div className="dish-fields">
         <div className="field-row">
           <div className="field">
@@ -133,8 +171,8 @@ export default function MenuEditor({ menu, onChanged }) {
     <div>
       <p className="sub">Revisa que cada precio sea el tuyo de hoy: lo que pongas aquí es lo que el cliente ve en el catálogo.</p>
       <div className="dish-list">
-        {menu.map((item, i) => (
-          <DishCard key={item.id} item={item} index={i} onChanged={onChanged} onError={setError} />
+        {menu.map((item) => (
+          <DishCard key={item.id} item={item} onChanged={onChanged} onError={setError} />
         ))}
         {menu.length === 0 && <p>Aún no tienes platillos.</p>}
       </div>

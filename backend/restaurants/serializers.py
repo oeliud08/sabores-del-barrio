@@ -8,9 +8,11 @@ class MenuItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = MenuItem
         fields = [
-            'id', 'name', 'description', 'price',
+            'id', 'name', 'description', 'price', 'image',
             'is_daily_special', 'is_available', 'is_sold_out',
         ]
+        # Photo uploads go through the dedicated multipart endpoint.
+        read_only_fields = ['image']
 
 
 # One cover photo file, with its id so the panel can delete it.
