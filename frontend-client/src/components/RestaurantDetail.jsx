@@ -1,5 +1,5 @@
 import "./RestaurantDetail.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // RestaurantDetail component: detail card when a restaurant is clicked.
 // Props: restaurant (null means closed), onClose.
@@ -15,6 +15,25 @@ export default function RestaurantDetail({
 
   const [active, setActive] = useState(0);
   const [quantities, setQuantities] = useState({});
+  const [selectedDish, setSelectedDish] = useState(null);
+  const dishCloseRef = useRef(null);
+  const dishTriggerRef = useRef(null);
+
+  const closeDishPhoto = () => {
+    setSelectedDish(null);
+    // Return focus to the thumbnail that opened the viewer.
+    dishTriggerRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!selectedDish) return undefined;
+    dishCloseRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") closeDishPhoto();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [selectedDish]);
 
   useEffect(() => {
     setQuantities({}); // resetea cantidades al cambiar de restaurante
@@ -154,15 +173,25 @@ export default function RestaurantDetail({
             {restaurant.menu_items.map((item) => (
               <li key={item.id} className={item.is_sold_out ? "menu-card is-sold-out" : "menu-card"}>
                 {item.image ? (
-                  <img
-                    className="menu-dish-photo"
-                    src={item.image}
-                    alt={item.name}
-                    loading="lazy"
-                    decoding="async"
-                    width="92"
-                    height="92"
-                  />
+                  <button
+                    type="button"
+                    className="menu-dish-photo-btn"
+                    onClick={(event) => {
+                      dishTriggerRef.current = event.currentTarget;
+                      setSelectedDish(item);
+                    }}
+                    aria-label={`Ver foto grande de ${item.name}`}
+                  >
+                    <img
+                      className="menu-dish-photo"
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      decoding="async"
+                      width="92"
+                      height="92"
+                    />
+                  </button>
                 ) : (
                   <div className="menu-dish-photo menu-dish-photo-empty" aria-hidden="true">
                     <i className="bi bi-image"></i>
@@ -237,6 +266,43 @@ export default function RestaurantDetail({
           </small>
         </div>
       </div>
+      {selectedDish && (
+        <div
+          className="dish-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto de ${selectedDish.name}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            closeDishPhoto();
+          }}
+        >
+          <figure
+            className="dish-lightbox-card"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              ref={dishCloseRef}
+              className="dish-lightbox-close"
+              onClick={closeDishPhoto}
+              aria-label="Cerrar foto"
+            >
+              ✕
+            </button>
+            <img
+              className="dish-lightbox-photo"
+              src={selectedDish.image}
+              alt={selectedDish.name}
+              decoding="async"
+            />
+            <figcaption className="dish-lightbox-caption">
+              <strong>{selectedDish.name}</strong>
+              <span>${Number(selectedDish.price).toFixed(2)}</span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </div>
   );
 }
