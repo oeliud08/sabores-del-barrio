@@ -3,11 +3,9 @@ import { useState, useEffect, useRef } from "react";
 
 // RestaurantDetail component: detail card when a restaurant is clicked.
 // Props: restaurant (null means closed), onClose.
-export default function RestaurantDetail({
-   restaurant, onClose, onWhatsApp }) {
-  if (!restaurant) return null;
+export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
   const slides =
-    restaurant.photos && restaurant.photos.length > 0
+    restaurant?.photos && restaurant.photos.length > 0
       ? restaurant.photos
       : [
           "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80",
@@ -35,6 +33,16 @@ export default function RestaurantDetail({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [selectedDish]);
 
+  // Lock page scroll while the detail sheet is open.
+  useEffect(() => {
+    if (!restaurant) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [restaurant]);
+
   useEffect(() => {
     setQuantities({}); // resetea cantidades al cambiar de restaurante
   }, [restaurant?.id]);
@@ -46,7 +54,7 @@ export default function RestaurantDetail({
     }));
   };
 
-  const menu = restaurant.menu_items || [];
+  const menu = restaurant?.menu_items || [];
   const totalItems = menu.reduce(
     (sum, item) => sum + (quantities[item.id] || 0),
     0,
@@ -55,6 +63,7 @@ export default function RestaurantDetail({
     (sum, item) => sum + (quantities[item.id] || 0) * Number(item.price),
     0,
   );
+
   // Whatsapp message with the selected products
   // quantity and total
   const buildWhatsAppMessage = () => {
@@ -74,7 +83,7 @@ export default function RestaurantDetail({
     );
   };
 
-  //Crossfade: will change photo every 5 seconds
+  // Crossfade: will change photo every 5 seconds
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(
@@ -83,11 +92,14 @@ export default function RestaurantDetail({
     );
     return () => clearInterval(timer);
   }, [slides.length]);
+
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
-    `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
+    `Hola ${restaurant?.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
   );
-  const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
+  const whatsappUrl = `https://wa.me/${restaurant?.whatsapp}?text=${message}`;
+
+  if (!restaurant) return null;
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -169,9 +181,15 @@ export default function RestaurantDetail({
             </h3>
             <span>Precios en MXN</span>
           </div>
+
           <ul className="menu-list">
             {restaurant.menu_items.map((item) => (
-              <li key={item.id} className={item.is_sold_out ? "menu-card is-sold-out" : "menu-card"}>
+              <li
+                key={item.id}
+                className={
+                  item.is_sold_out ? "menu-card is-sold-out" : "menu-card"
+                }
+              >
                 {item.image ? (
                   <button
                     type="button"
@@ -193,19 +211,29 @@ export default function RestaurantDetail({
                     />
                   </button>
                 ) : (
-                  <div className="menu-dish-photo menu-dish-photo-empty" aria-hidden="true">
+                  <div
+                    className="menu-dish-photo menu-dish-photo-empty"
+                    aria-hidden="true"
+                  >
                     <i className="bi bi-image"></i>
                   </div>
                 )}
+
                 <div className="menu-card-body">
                   <div className="menu-card-top">
                     <strong>
                       {item.name}
                       {item.is_daily_special ? " · Menú del día" : ""}
                     </strong>
-                    <span className="menu-price">${Number(item.price).toFixed(2)}</span>
+                    <span className="menu-price">
+                      ${Number(item.price).toFixed(2)}
+                    </span>
                   </div>
-                  {item.description && <p className="menu-desc">{item.description}</p>}
+
+                  {item.description && (
+                    <p className="menu-desc">{item.description}</p>
+                  )}
+
                   <div className="menu-card-actions">
                     {item.is_sold_out ? (
                       <span className="soldout-pill">Agotado hoy</span>
@@ -266,6 +294,7 @@ export default function RestaurantDetail({
           </small>
         </div>
       </div>
+
       {selectedDish && (
         <div
           className="dish-lightbox"
