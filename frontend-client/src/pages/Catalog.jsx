@@ -16,7 +16,7 @@ import LocationModal from "../components/LocationModal";
 import "./Catalog.css";
 import WelcomeModal from "../components/WelcomeModal";
 import ThanksModal from "../components/ThanksModal";
-import eliudSystemsLogo from "../assets/eliudsystems-logo.png";
+import eliudSystemsLogo from "../assets/eliudsystems-logo.svg";
 
 // Catalog page: loads restaurants and composes the components.
 // It owns the state. The components only show what they receive.
