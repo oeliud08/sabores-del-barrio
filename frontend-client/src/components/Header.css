@@ -132,7 +132,7 @@
    Desktop and tablet keep the layout above. */
 @media (max-width: 640px) {
   .hero {
-    padding: 16px 0 18px;
+    padding: 10px 0 18px;
   }
   .hero .wrap {
     display: grid;
@@ -140,7 +140,7 @@
     grid-template-areas:
       "brand theme"
       "search search"
-      "join locales"
+      "join join"
       "tag tag";
     column-gap: 10px;
     row-gap: 12px;
@@ -171,6 +171,8 @@
   }
   .btn-theme {
     grid-area: theme;
+    justify-self: end;
+    margin: -4px -8px 0 0;
     width: 44px;
     height: 44px;
     min-height: 44px;
@@ -196,6 +198,7 @@
     color: #fff;
     text-align: center;
   }
+  /* Active locales count commented out on mobile for now:
   .locales-pill {
     grid-area: locales;
     display: grid;
@@ -204,6 +207,10 @@
     border-radius: 13px;
     padding: 12px 14px;
     white-space: nowrap;
+  }
+  */
+  .locales-pill {
+    display: none;
   }
   .hero-tag {
     grid-area: tag;

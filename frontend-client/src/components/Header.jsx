@@ -52,6 +52,7 @@ export default function Header({
             </div>
           </div>
           <div className="hero-actions">
+            {/* Active locales count: kept for desktop; hidden on mobile for now. */}
             <span className="locales-pill">
               <strong>{count}</strong> locales
             </span>
