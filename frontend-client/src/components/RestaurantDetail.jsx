@@ -1,13 +1,11 @@
 import "./RestaurantDetail.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // RestaurantDetail component: detail card when a restaurant is clicked.
 // Props: restaurant (null means closed), onClose.
-export default function RestaurantDetail({
-   restaurant, onClose, onWhatsApp }) {
-  if (!restaurant) return null;
+export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
   const slides =
-    restaurant.photos && restaurant.photos.length > 0
+    restaurant?.photos && restaurant.photos.length > 0
       ? restaurant.photos
       : [
           "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=800&q=80",
@@ -15,6 +13,35 @@ export default function RestaurantDetail({
 
   const [active, setActive] = useState(0);
   const [quantities, setQuantities] = useState({});
+  const [selectedDish, setSelectedDish] = useState(null);
+  const dishCloseRef = useRef(null);
+  const dishTriggerRef = useRef(null);
+
+  const closeDishPhoto = () => {
+    setSelectedDish(null);
+    // Return focus to the thumbnail that opened the viewer.
+    dishTriggerRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!selectedDish) return undefined;
+    dishCloseRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") closeDishPhoto();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [selectedDish]);
+
+  // Lock page scroll while the detail sheet is open.
+  useEffect(() => {
+    if (!restaurant) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [restaurant]);
 
   useEffect(() => {
     setQuantities({}); // resetea cantidades al cambiar de restaurante
@@ -27,7 +54,7 @@ export default function RestaurantDetail({
     }));
   };
 
-  const menu = restaurant.menu_items || [];
+  const menu = restaurant?.menu_items || [];
   const totalItems = menu.reduce(
     (sum, item) => sum + (quantities[item.id] || 0),
     0,
@@ -36,6 +63,7 @@ export default function RestaurantDetail({
     (sum, item) => sum + (quantities[item.id] || 0) * Number(item.price),
     0,
   );
+
   // Whatsapp message with the selected products
   // quantity and total
   const buildWhatsAppMessage = () => {
@@ -55,7 +83,7 @@ export default function RestaurantDetail({
     );
   };
 
-  //Crossfade: will change photo every 5 seconds
+  // Crossfade: will change photo every 5 seconds
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(
@@ -64,11 +92,14 @@ export default function RestaurantDetail({
     );
     return () => clearInterval(timer);
   }, [slides.length]);
+
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
-    `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
+    `Hola ${restaurant?.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`,
   );
-  const whatsappUrl = `https://wa.me/${restaurant.whatsapp}?text=${message}`;
+  const whatsappUrl = `https://wa.me/${restaurant?.whatsapp}?text=${message}`;
+
+  if (!restaurant) return null;
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -150,45 +181,88 @@ export default function RestaurantDetail({
             </h3>
             <span>Precios en MXN</span>
           </div>
+
           <ul className="menu-list">
             {restaurant.menu_items.map((item) => (
-              <li key={item.id}>
-                <div className="menu-row">
-                  <div className="menu-info">
+              <li
+                key={item.id}
+                className={
+                  item.is_sold_out ? "menu-card is-sold-out" : "menu-card"
+                }
+              >
+                {item.image ? (
+                  <button
+                    type="button"
+                    className="menu-dish-photo-btn"
+                    onClick={(event) => {
+                      dishTriggerRef.current = event.currentTarget;
+                      setSelectedDish(item);
+                    }}
+                    aria-label={`Ver foto grande de ${item.name}`}
+                  >
+                    <img
+                      className="menu-dish-photo"
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      decoding="async"
+                      width="92"
+                      height="92"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    className="menu-dish-photo menu-dish-photo-empty"
+                    aria-hidden="true"
+                  >
+                    <i className="bi bi-image"></i>
+                  </div>
+                )}
+
+                <div className="menu-card-body">
+                  <div className="menu-card-top">
                     <strong>
                       {item.name}
                       {item.is_daily_special ? " · Menú del día" : ""}
-                      {item.is_sold_out ? " (Agotado)" : ""}
                     </strong>
-                    <span>${Number(item.price).toFixed(2)}</span>
+                    <span className="menu-price">
+                      ${Number(item.price).toFixed(2)}
+                    </span>
                   </div>
-                  {item.is_sold_out ? (
-                    <span className="soldout-pill">Agotado</span>
-                  ) : (
-                    item.is_available && (
-                      <div className="qty-stepper">
-                        <button
-                          type="button"
-                          className="qty-btn"
-                          onClick={() => changeQty(item.id, -1)}
-                          aria-label="Quitar uno"
-                        >
-                          −
-                        </button>
-                        <strong className="qty-count">
-                          {quantities[item.id] || 0}
-                        </strong>
-                        <button
-                          type="button"
-                          className="qty-btn qty-plus"
-                          onClick={() => changeQty(item.id, 1)}
-                          aria-label="Agregar uno"
-                        >
-                          +
-                        </button>
-                      </div>
-                    )
+
+                  {item.description && (
+                    <p className="menu-desc">{item.description}</p>
                   )}
+
+                  <div className="menu-card-actions">
+                    {item.is_sold_out ? (
+                      <span className="soldout-pill">Agotado hoy</span>
+                    ) : (
+                      item.is_available && (
+                        <div className="qty-stepper">
+                          <button
+                            type="button"
+                            className="qty-btn"
+                            onClick={() => changeQty(item.id, -1)}
+                            aria-label="Quitar uno"
+                          >
+                            −
+                          </button>
+                          <strong className="qty-count">
+                            {quantities[item.id] || 0}
+                          </strong>
+                          <button
+                            type="button"
+                            className="qty-btn qty-plus"
+                            onClick={() => changeQty(item.id, 1)}
+                            aria-label="Agregar uno"
+                          >
+                            +
+                          </button>
+                        </div>
+                      )
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
@@ -220,6 +294,44 @@ export default function RestaurantDetail({
           </small>
         </div>
       </div>
+
+      {selectedDish && (
+        <div
+          className="dish-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto de ${selectedDish.name}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            closeDishPhoto();
+          }}
+        >
+          <figure
+            className="dish-lightbox-card"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              ref={dishCloseRef}
+              className="dish-lightbox-close"
+              onClick={closeDishPhoto}
+              aria-label="Cerrar foto"
+            >
+              ✕
+            </button>
+            <img
+              className="dish-lightbox-photo"
+              src={selectedDish.image}
+              alt={selectedDish.name}
+              decoding="async"
+            />
+            <figcaption className="dish-lightbox-caption">
+              <strong>{selectedDish.name}</strong>
+              <span>${Number(selectedDish.price).toFixed(2)}</span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,12 +5,31 @@ from .models import Restaurant, MenuItem, RestaurantPhoto
 # Converts a MenuItem model into JSON for React.
 # Fields: the data React will receive for each dish.
 class MenuItemSerializer(serializers.ModelSerializer):
+    # Dish description shown on the client card: keep it short.
+    DESCRIPTION_MAX_LENGTH = 120
+
+    def validate_description(self, value):
+        value = value or ''
+        # Legacy descriptions longer than the limit may stay as they are;
+        # only new or changed text must fit, so owners are not blocked
+        # from saving other fields (for example the sold-out switch).
+        if self.instance and value == (self.instance.description or ''):
+            return value
+        if len(value) > self.DESCRIPTION_MAX_LENGTH:
+            raise serializers.ValidationError(
+                'La descripción del platillo no puede pasar de '
+                f'{self.DESCRIPTION_MAX_LENGTH} caracteres.'
+            )
+        return value
+
     class Meta:
         model = MenuItem
         fields = [
-            'id', 'name', 'description', 'price',
+            'id', 'name', 'description', 'price', 'image',
             'is_daily_special', 'is_available', 'is_sold_out',
         ]
+        # Photo uploads go through the dedicated multipart endpoint.
+        read_only_fields = ['image']
 
 
 # One cover photo file, with its id so the panel can delete it.

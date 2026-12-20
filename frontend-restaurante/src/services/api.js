@@ -199,3 +199,25 @@ export async function deleteMyPhoto(id) {
   if (!res.ok) return handleResponse(res);
   return true;
 }
+// Upload/replace ONE dish photo as a real file (multipart).
+export async function uploadMenuItemPhoto(id, file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  const token = getToken();
+  const res = await fetch(`${API_URL}/restaurants/my/menu/${id}/photo/`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Token ${token}` } : {},
+    body: formData,
+  });
+  return handleResponse(res);
+}
+
+// Remove the photo of one dish.
+export async function deleteMenuItemPhoto(id) {
+  const res = await fetch(`${API_URL}/restaurants/my/menu/${id}/photo/`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok) return handleResponse(res);
+  return true;
+}

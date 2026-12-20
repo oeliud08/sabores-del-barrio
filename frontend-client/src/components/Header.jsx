@@ -47,11 +47,12 @@ export default function Header({
                   {isLocated && <span className="live-dot" />}
                   {locationLabel}
                 </button>
-                {" · Pedidos por WhatsApp"}
+                <span className="brand-meta-suffix"> · Pedidos por WhatsApp</span>
               </p>
             </div>
           </div>
           <div className="hero-actions">
+            {/* Active locales count: kept for desktop; hidden on mobile for now. */}
             <span className="locales-pill">
               <strong>{count}</strong> locales
             </span>
@@ -66,11 +67,13 @@ export default function Header({
             >
               {theme === "dark" ? (
                 <>
-                  <i className="bi bi-sun-fill"></i> Claro
+                  <i className="bi bi-sun-fill"></i>{" "}
+                  <span className="btn-theme-label">Claro</span>
                 </>
               ) : (
                 <>
-                  <i className="bi bi-moon-fill"></i> Oscuro
+                  <i className="bi bi-moon-fill"></i>{" "}
+                  <span className="btn-theme-label">Oscuro</span>
                 </>
               )}
             </button>

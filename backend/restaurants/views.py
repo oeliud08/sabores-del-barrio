@@ -300,3 +300,52 @@ class MyRestaurantPhotoDeleteView(APIView):
             remaining.position = index
             remaining.save(update_fields=['position'])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# Private dish photo: POST uploads/replaces the photo of one menu
+# item, DELETE removes it. Owner only. Stored as WebP max 800 px,
+# enough for the 92 px menu card and light for mobile clients.
+class MyMenuItemPhotoView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_item(self, request, pk):
+        return get_object_or_404(
+            MenuItem, pk=pk, restaurant__owner=request.user
+        )
+
+    def post(self, request, pk):
+        item = self.get_item(request, pk)
+        uploaded = request.FILES.get('image')
+        if not uploaded:
+            return Response(
+                {'error': 'Falta el archivo de imagen.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            image = Image.open(uploaded).convert('RGB')
+        except Exception:
+            return Response(
+                {'error': 'El archivo no es una imagen válida.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        image.thumbnail((800, 800))
+        buffer = BytesIO()
+        image.save(buffer, format='WEBP', quality=78, method=6)
+        old_name = item.image.name if item.image else None
+        item.image.save(
+            f'dish-{item.id}.webp',
+            ContentFile(buffer.getvalue()),
+            save=True,
+        )
+        if old_name and old_name != item.image.name:
+            item.image.storage.delete(old_name)
+        serializer = MenuItemSerializer(item, context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def delete(self, request, pk):
+        item = self.get_item(request, pk)
+        if item.image:
+            item.image.delete(save=False)
+            item.image = None
+            item.save(update_fields=['image'])
+        return Response(status=status.HTTP_204_NO_CONTENT)
