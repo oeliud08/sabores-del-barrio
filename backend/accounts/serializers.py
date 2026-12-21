@@ -15,6 +15,17 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['username', 'email', 'password']
 
+    def validate_username(self, value):
+        # Django usernames cannot contain spaces. Say it in Spanish
+        # instead of the default English validator message.
+        username = value.strip()
+        if any(char.isspace() for char in username):
+            raise serializers.ValidationError(
+                'El usuario va todo junto, sin espacios. '
+                'Ejemplo: camaronloco'
+            )
+        return username
+
     def validate_email(self, value):
         # One email, one account. Stored in lowercase so
         # Ana@Correo.com and ana@correo.com are the same account.
