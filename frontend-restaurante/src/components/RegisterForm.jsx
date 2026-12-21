@@ -15,6 +15,14 @@ export default function RegisterForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+    // Validate before calling the API so a username with spaces
+    // does not consume the registration throttle quota.
+    if (/\s/.test(username.trim())) {
+      setError(
+        "El usuario va todo junto, sin espacios. Ejemplo: camaronloco"
+      );
+      return;
+    }
     setLoading(true);
     try {
       await register(username, email, password);
@@ -50,7 +58,11 @@ export default function RegisterForm() {
           onChange={(e) => setUsername(e.target.value)}
           required
           autoComplete="username"
+          aria-describedby="register-user-hint"
         />
+        <p className="hint" id="register-user-hint">
+          Todo junto, sin espacios. Ejemplo: camaronloco
+        </p>
       </div>
       <div className="field">
         <label htmlFor="register-email">Correo</label>
