@@ -14,6 +14,37 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
   const [active, setActive] = useState(0);
   const [quantities, setQuantities] = useState({});
   const [selectedDish, setSelectedDish] = useState(null);
+  const [guest, setGuest] = useState(() => {
+    try {
+      return {
+        name: "",
+        whatsapp: "",
+        fulfillment: "pickup",
+        address: "",
+        note: "",
+        ...JSON.parse(localStorage.getItem("sabores_invitado") || "{}"),
+      };
+    } catch {
+      return {
+        name: "",
+        whatsapp: "",
+        fulfillment: "pickup",
+        address: "",
+        note: "",
+      };
+    }
+  });
+  const [guestError, setGuestError] = useState("");
+  const [sendingOrder, setSendingOrder] = useState(false);
+
+  function updateGuest(field, value) {
+    setGuest((prev) => {
+      const next = { ...prev, [field]: value };
+      localStorage.setItem("sabores_invitado", JSON.stringify(next));
+      return next;
+    });
+    setGuestError("");
+  }
   const dishCloseRef = useRef(null);
   const dishTriggerRef = useRef(null);
 
@@ -66,7 +97,7 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
 
   // Whatsapp message with the selected products
   // quantity and total
-  const buildWhatsAppMessage = () => {
+  const buildWhatsAppMessage = (orderId = null) => {
     const lines = menu
       .filter((item) => (quantities[item.id] || 0) > 0)
       .map(
@@ -76,10 +107,18 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
     if (lines.length === 0) {
       return `Hola ${restaurant.name}, vi su negocio en Sabores del Barrio y quiero hacer un pedido.`;
     }
+    const deliveryLine =
+      guest.fulfillment === "delivery"
+        ? `Entrega a domicilio: ${guest.address.trim()}`
+        : "Recoger en tienda";
     return (
-      `Hola ${restaurant.name}, me gustaría ordenar estos productos:\n\n` +
+      `Hola ${restaurant.name}, soy ${guest.name.trim()}.\n` +
+      (orderId ? `Pedido Sabores #${orderId}\n` : "") +
+      `Me gustaría ordenar estos productos:\n\n` +
       lines.join("\n") +
-      `\n\nTotal: $${totalPrice.toFixed(2)}\n\nPedido desde Sabores del Barrio.`
+      `\n\nTotal: $${totalPrice.toFixed(2)}\n${deliveryLine}` +
+      (guest.note.trim() ? `\nNota: ${guest.note.trim()}` : "") +
+      `\n\nPedido desde Sabores del Barrio.`
     );
   };
 
@@ -92,6 +131,53 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
     );
     return () => clearInterval(timer);
   }, [slides.length]);
+
+  async function submitOrder() {
+    const items = menu
+      .filter((item) => (quantities[item.id] || 0) > 0)
+      .map((item) => ({
+        menu_item_id: item.id,
+        quantity: quantities[item.id],
+      }));
+
+    if (items.length === 0) {
+      onWhatsApp(restaurant, []);
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    const digits = guest.whatsapp.replace(/\D/g, "");
+    if (guest.name.trim().length < 2) {
+      setGuestError("Escribe tu nombre para que el negocio sepa quién pide.");
+      return;
+    }
+    if (digits.length < 10 || digits.length > 15) {
+      setGuestError("Escribe un número de WhatsApp válido.");
+      return;
+    }
+    if (guest.fulfillment === "delivery" && guest.address.trim().length < 5) {
+      setGuestError("Escribe la dirección de entrega.");
+      return;
+    }
+
+    // Open the tab during the click so browsers do not block WhatsApp
+    // while Django saves the order and returns its folio.
+    const whatsappWindow = window.open("", "_blank");
+    setSendingOrder(true);
+    try {
+      const order = await onWhatsApp(restaurant, items, guest);
+      const url = `https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(
+        buildWhatsAppMessage(order?.id),
+      )}`;
+      if (whatsappWindow) whatsappWindow.location.href = url;
+      else window.location.href = url;
+    } catch (err) {
+      whatsappWindow?.close();
+      setGuestError(err.message || "No se pudo guardar el pedido.");
+    } finally {
+      setSendingOrder(false);
+    }
+  }
 
   // WhatsApp link: prewritten message, encoded for the URL.
   const message = encodeURIComponent(
@@ -269,26 +355,84 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
           </ul>
         </div>
 
+        {totalItems > 0 && (
+          <section className="guest-order" aria-label="Datos para tu pedido">
+            <h3>¿Quién pide?</h3>
+            <p>Sin cuenta ni contraseña. Solo para este pedido.</p>
+            <div className="guest-grid">
+              <label>
+                Tu nombre
+                <input
+                  value={guest.name}
+                  onChange={(event) => updateGuest("name", event.target.value)}
+                  placeholder="Ej. Eliud"
+                  autoComplete="name"
+                />
+              </label>
+              <label>
+                Tu WhatsApp
+                <input
+                  value={guest.whatsapp}
+                  onChange={(event) =>
+                    updateGuest("whatsapp", event.target.value)
+                  }
+                  placeholder="222 123 4567"
+                  inputMode="tel"
+                  autoComplete="tel"
+                />
+              </label>
+            </div>
+            <div className="guest-fulfillment" role="group" aria-label="Entrega">
+              <button
+                type="button"
+                className={guest.fulfillment === "pickup" ? "is-on" : ""}
+                onClick={() => updateGuest("fulfillment", "pickup")}
+              >
+                Recoger en tienda
+              </button>
+              <button
+                type="button"
+                className={guest.fulfillment === "delivery" ? "is-on" : ""}
+                onClick={() => updateGuest("fulfillment", "delivery")}
+              >
+                Entrega a domicilio
+              </button>
+            </div>
+            {guest.fulfillment === "delivery" && (
+              <label className="guest-wide">
+                Dirección de entrega
+                <input
+                  value={guest.address}
+                  onChange={(event) =>
+                    updateGuest("address", event.target.value)
+                  }
+                  placeholder="Calle, número y referencia"
+                  autoComplete="street-address"
+                />
+              </label>
+            )}
+            <label className="guest-wide">
+              Nota para el negocio (opcional)
+              <input
+                value={guest.note}
+                onChange={(event) => updateGuest("note", event.target.value)}
+                placeholder="Ej. Sin cebolla, salsa aparte"
+              />
+            </label>
+            {guestError && <p className="guest-error">{guestError}</p>}
+          </section>
+        )}
+
         <div className="sheet-foot">
-          <a
-            className="btn-wa"
-            href={`https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(buildWhatsAppMessage())}`}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() =>
-              onWhatsApp(
-                restaurant,
-                menu
-                  .filter((item) => (quantities[item.id] || 0) > 0)
-                  .map((item) => ({
-                    menu_item_id: item.id,
-                    quantity: quantities[item.id],
-                  })),
-              )
-            }
+          <button
+            type="button"
+            className="btn-wa btn-wa-big"
+            onClick={submitOrder}
+            disabled={sendingOrder}
           >
-            <i className="bi bi-whatsapp"></i> Hacer pedido por WhatsApp
-          </a>
+            <i className="bi bi-whatsapp"></i>{" "}
+            {sendingOrder ? "Guardando pedido…" : "Hacer pedido por WhatsApp"}
+          </button>
           <small>
             El pedido y el pago se arreglan directo con {restaurant.name}.
           </small>

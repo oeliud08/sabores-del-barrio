@@ -58,15 +58,17 @@ export default function Catalog() {
 
   // Both WhatsApp buttons call this. It records the click, and
   // when the detail sends selected items, also the armed order.
-  function openThanks(restaurant, items = []) {
+  async function openThanks(restaurant, items = [], guest = null) {
     trackRestaurantEvent(restaurant.id, "whatsapp_click");
+    let order = null;
     if (items.length > 0) {
       // The order is saved for the restaurant Pedidos inbox and
       // Django records the Panel statistics for it.
-      createRestaurantOrder(restaurant.id, items);
+      order = await createRestaurantOrder(restaurant.id, items, guest);
     }
     setThanksName(restaurant.name);
     setShowThanks(true);
+    return order;
   }
 
   // Start real-time tracking and keep the label updated on every move.

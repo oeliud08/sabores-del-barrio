@@ -132,10 +132,21 @@ class Order(models.Model):
         ANDROID = 'android', 'Android'
         WEB = 'web', 'Web'
 
+    class Fulfillment(models.TextChoices):
+        DELIVERY = 'delivery', 'Entrega a domicilio'
+        PICKUP = 'pickup', 'Recoger en tienda'
+
     restaurant = models.ForeignKey(
         Restaurant, on_delete=models.CASCADE, related_name='orders'
     )
     customer_name = models.CharField(max_length=120, blank=True)
+    customer_whatsapp = models.CharField(max_length=20, blank=True)
+    fulfillment = models.CharField(
+        max_length=20,
+        choices=Fulfillment.choices,
+        default=Fulfillment.PICKUP,
+    )
+    delivery_address = models.CharField(max_length=250, blank=True)
     note = models.TextField(blank=True)
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.NEW, db_index=True

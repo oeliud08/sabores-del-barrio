@@ -39,6 +39,9 @@ class RestaurantOrderTests(TestCase):
             f'/api/restaurants/{self.restaurant.id}/orders/',
             {
                 'customer_name': 'María G.',
+                'customer_whatsapp': '222 123 4567',
+                'fulfillment': 'delivery',
+                'delivery_address': 'Privada Roble 12',
                 'note': 'Sin cebolla',
                 'source': 'android',
                 'items': [
@@ -54,6 +57,7 @@ class RestaurantOrderTests(TestCase):
         self.assertEqual(response.data['total'], '220.00')
         self.assertEqual(response.data['status'], Order.Status.NEW)
         self.assertEqual(response.data['items'][0]['name'], self.item.name)
+        self.assertEqual(response.data['customer_whatsapp'], '522221234567')
 
     def test_owner_can_list_and_advance_order(self):
         order_id = self.create_order().data['id']

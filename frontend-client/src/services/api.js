@@ -38,13 +38,25 @@ export function trackRestaurantEvent(restaurantId, type, items = []) {
 }
 
 
- // Creates the real order in Django right before WhatsApp opens.
-// Fire-and-forget with keepalive so the WhatsApp link is never blocked.
-export function createRestaurantOrder(restaurantId, items) {
-  fetch(`${API_URL}/restaurants/${restaurantId}/orders/`, {
+// Creates the real order in Django right before WhatsApp opens.
+// Returns the saved order so the WhatsApp message can carry its folio.
+export async function createRestaurantOrder(restaurantId, items, guest) {
+  const response = await fetch(`${API_URL}/restaurants/${restaurantId}/orders/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source: 'web', items }),
-    keepalive: true,
-  }).catch(() => {});
+    body: JSON.stringify({
+      source: 'web',
+      items,
+      customer_name: guest.name,
+      customer_whatsapp: guest.whatsapp,
+      fulfillment: guest.fulfillment,
+      delivery_address: guest.address,
+      note: guest.note,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || 'No se pudo guardar el pedido');
+  }
+  return data;
 }
