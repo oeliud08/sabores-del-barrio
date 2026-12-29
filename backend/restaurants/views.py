@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from .models import Restaurant, MenuItem, RestaurantEvent
 from .serializers import RestaurantSerializer, MenuItemSerializer
 from django.http import Http404
+from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -300,6 +301,33 @@ class MyRestaurantPhotoDeleteView(APIView):
             remaining.position = index
             remaining.save(update_fields=['position'])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# Private cover selection: move one existing photo to position 0 and
+# keep the relative order of the other photos. Owner only.
+class MyRestaurantPhotoCoverView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        selected = get_object_or_404(
+            RestaurantPhoto, pk=pk, restaurant__owner=request.user
+        )
+        restaurant = selected.restaurant
+        with transaction.atomic():
+            photos = list(restaurant.photo_files.all())
+            ordered = [selected] + [
+                photo for photo in photos if photo.pk != selected.pk
+            ]
+            for index, photo in enumerate(ordered):
+                if photo.position != index:
+                    photo.position = index
+                    photo.save(update_fields=['position'])
+        serializer = RestaurantPhotoSerializer(
+            restaurant.photo_files.all(),
+            many=True,
+            context={'request': request},
+        )
+        return Response(serializer.data)
 
 
 # Private dish photo: POST uploads/replaces the photo of one menu

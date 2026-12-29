@@ -10,6 +10,7 @@ from .views import (
     MyRestaurantStatsView,
     MyRestaurantPhotoUploadView,
     MyRestaurantPhotoDeleteView,
+    MyRestaurantPhotoCoverView,
     MyMenuItemPhotoView,
 )
 
@@ -38,4 +39,6 @@ urlpatterns = [
     path('my/photos/', MyRestaurantPhotoUploadView.as_view(), name='my-photo-upload'),
     # Private photo delete: DELETE /api/restaurants/my/photos/1/
     path('my/photos/<int:pk>/', MyRestaurantPhotoDeleteView.as_view(), name='my-photo-delete'),
+    # Private cover selection: POST /api/restaurants/my/photos/1/cover/
+    path('my/photos/<int:pk>/cover/', MyRestaurantPhotoCoverView.as_view(), name='my-photo-cover'),
 ]
