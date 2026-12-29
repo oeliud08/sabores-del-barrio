@@ -178,11 +178,6 @@ export default function Catalog() {
     });
   }, [restaurants, location]);
 
-  const categories = useMemo(() => {
-    const list = [...new Set(restaurants.map((r) => r.category))];
-    return ["Todos", ...list];
-  }, [restaurants]);
-
   // Businesses a client can actually see before search/category filters:
   // open and inside the catalog radius. Restaurants without coordinates
   // keep the existing visible behavior because distance is unknown.
@@ -194,6 +189,11 @@ export default function Catalog() {
       return true;
     });
   }, [withDistance]);
+
+  const categories = useMemo(() => {
+    const list = [...new Set(nearbyOpen.map((r) => r.category))];
+    return ["Todos", ...list];
+  }, [nearbyOpen]);
 
   const filtered = useMemo(() => {
     const text = search.toLowerCase();
