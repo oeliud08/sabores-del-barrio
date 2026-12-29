@@ -110,7 +110,8 @@ class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
         fields = [
-            'id', 'restaurant', 'customer_name', 'note', 'status',
+            'id', 'restaurant', 'customer_name', 'customer_whatsapp',
+            'fulfillment', 'delivery_address', 'note', 'status',
             'status_label', 'source', 'total', 'items',
             'created_at', 'updated_at',
         ]

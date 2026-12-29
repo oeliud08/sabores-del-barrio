@@ -453,6 +453,33 @@ class CreateRestaurantOrderView(APIView):
         if source not in Order.Source.values:
             source = Order.Source.WEB
         customer_name = str(request.data.get('customer_name') or '').strip()[:120]
+        if len(customer_name) < 2:
+            return Response(
+                {'error': 'Escribe tu nombre para enviar el pedido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        customer_whatsapp = ''.join(
+            char for char in str(request.data.get('customer_whatsapp') or '')
+            if char.isdigit()
+        )
+        if len(customer_whatsapp) == 10:
+            customer_whatsapp = f'52{customer_whatsapp}'
+        if not 11 <= len(customer_whatsapp) <= 15:
+            return Response(
+                {'error': 'Escribe un número de WhatsApp válido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        fulfillment = request.data.get('fulfillment')
+        if fulfillment not in Order.Fulfillment.values:
+            fulfillment = Order.Fulfillment.PICKUP
+        delivery_address = str(
+            request.data.get('delivery_address') or ''
+        ).strip()[:250]
+        if fulfillment == Order.Fulfillment.DELIVERY and len(delivery_address) < 5:
+            return Response(
+                {'error': 'Escribe la dirección de entrega.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         note = str(request.data.get('note') or '').strip()[:1000]
         total = sum(
             menu_items[item_id].price * quantity
@@ -463,6 +490,9 @@ class CreateRestaurantOrderView(APIView):
             order = Order.objects.create(
                 restaurant=restaurant,
                 customer_name=customer_name,
+                customer_whatsapp=customer_whatsapp,
+                fulfillment=fulfillment,
+                delivery_address=delivery_address,
                 note=note,
                 source=source,
                 total=total,
