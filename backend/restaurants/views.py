@@ -12,11 +12,12 @@ from datetime import timedelta
 from io import BytesIO
 from django.core.files.base import ContentFile
 from PIL import Image
-from .models import Restaurant, MenuItem, RestaurantEvent, RestaurantPhoto
+from .models import Restaurant, MenuItem, RestaurantEvent, RestaurantPhoto, Order, OrderItem
 from .serializers import (
     RestaurantSerializer,
     MenuItemSerializer,
     RestaurantPhotoSerializer,
+    OrderSerializer,
 )
 import math
 
@@ -377,3 +378,175 @@ class MyMenuItemPhotoView(APIView):
             item.image = None
             item.save(update_fields=['image'])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# Public order creation. The client calls this right before opening
+# WhatsApp, so the same order exists in WhatsApp and in Pedidos.
+# Prices and total always come from Django, never from the client.
+class CreateRestaurantOrderView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request, pk):
+        restaurant = get_object_or_404(Restaurant, pk=pk)
+        if not restaurant.is_open:
+            return Response(
+                {'error': 'Este negocio está cerrado y no recibe pedidos.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        raw_items = request.data.get('items')
+        if not isinstance(raw_items, list) or not raw_items:
+            return Response(
+                {'error': 'El pedido debe incluir al menos un platillo.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(raw_items) > 50:
+            return Response(
+                {'error': 'El pedido tiene demasiados platillos.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        quantities = {}
+        for entry in raw_items:
+            try:
+                menu_item_id = int(entry.get('menu_item_id'))
+                quantity = int(entry.get('quantity'))
+            except (AttributeError, TypeError, ValueError):
+                return Response(
+                    {'error': 'Un platillo del pedido no es válido.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if quantity < 1 or quantity > 99:
+                return Response(
+                    {'error': 'La cantidad de un platillo no es válida.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            quantities[menu_item_id] = quantities.get(menu_item_id, 0) + quantity
+            if quantities[menu_item_id] > 99:
+                return Response(
+                    {'error': 'La cantidad de un platillo no es válida.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        menu_items = {
+            item.id: item
+            for item in MenuItem.objects.filter(
+                restaurant=restaurant, id__in=quantities.keys()
+            )
+        }
+        if len(menu_items) != len(quantities):
+            return Response(
+                {'error': 'Un platillo ya no pertenece a este negocio.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        unavailable = [
+            item.name for item in menu_items.values()
+            if item.is_sold_out or not item.is_available
+        ]
+        if unavailable:
+            return Response(
+                {'error': f'Ya no está disponible: {unavailable[0]}.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        source = request.data.get('source')
+        if source not in Order.Source.values:
+            source = Order.Source.WEB
+        customer_name = str(request.data.get('customer_name') or '').strip()[:120]
+        note = str(request.data.get('note') or '').strip()[:1000]
+        total = sum(
+            menu_items[item_id].price * quantity
+            for item_id, quantity in quantities.items()
+        )
+
+        with transaction.atomic():
+            order = Order.objects.create(
+                restaurant=restaurant,
+                customer_name=customer_name,
+                note=note,
+                source=source,
+                total=total,
+            )
+            OrderItem.objects.bulk_create([
+                OrderItem(
+                    order=order,
+                    menu_item=menu_items[item_id],
+                    name=menu_items[item_id].name,
+                    unit_price=menu_items[item_id].price,
+                    quantity=quantity,
+                )
+                for item_id, quantity in quantities.items()
+            ])
+            # Keep Panel statistics working without double-counting:
+            # clients no longer send order_intent separately.
+            RestaurantEvent.objects.create(
+                restaurant=restaurant,
+                event_type=RestaurantEvent.Type.ORDER_INTENT,
+            )
+            RestaurantEvent.objects.bulk_create([
+                RestaurantEvent(
+                    restaurant=restaurant,
+                    menu_item=menu_items[item_id],
+                    event_type=RestaurantEvent.Type.DISH_QUANTITY,
+                    quantity=quantity,
+                )
+                for item_id, quantity in quantities.items()
+            ])
+
+        order = Order.objects.prefetch_related('items').get(pk=order.pk)
+        return Response(
+            OrderSerializer(order).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+# Private order inbox: only the logged-in owner, only their restaurant.
+class MyRestaurantOrdersView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        try:
+            restaurant = Restaurant.objects.get(owner=request.user)
+        except Restaurant.DoesNotExist:
+            raise Http404('Aún no tienes un restaurante dado de alta.')
+        orders = (
+            Order.objects.filter(restaurant=restaurant)
+            .prefetch_related('items')[:100]
+        )
+        return Response(OrderSerializer(orders, many=True).data)
+
+
+# Private order status change with a small, explicit state machine.
+class MyRestaurantOrderDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    ALLOWED_TRANSITIONS = {
+        Order.Status.NEW: {Order.Status.PREPARING, Order.Status.CANCELLED},
+        Order.Status.PREPARING: {Order.Status.READY, Order.Status.CANCELLED},
+        Order.Status.READY: {Order.Status.DELIVERED, Order.Status.CANCELLED},
+        Order.Status.DELIVERED: set(),
+        Order.Status.CANCELLED: set(),
+    }
+
+    def patch(self, request, pk):
+        order = get_object_or_404(
+            Order.objects.prefetch_related('items'),
+            pk=pk,
+            restaurant__owner=request.user,
+        )
+        new_status = request.data.get('status')
+        if new_status not in Order.Status.values:
+            return Response(
+                {'error': 'Estado de pedido no válido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if new_status == order.status:
+            return Response(OrderSerializer(order).data)
+        if new_status not in self.ALLOWED_TRANSITIONS[order.status]:
+            return Response(
+                {'error': 'Ese cambio de estado no está permitido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        order.status = new_status
+        order.save(update_fields=['status', 'updated_at'])
+        return Response(OrderSerializer(order).data)

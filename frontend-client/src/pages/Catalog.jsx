@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getRestaurants, trackRestaurantEvent } from "../services/api";
+import {
+  getRestaurants,
+  trackRestaurantEvent,
+  createRestaurantOrder,
+} from "../services/api";
 import {
   getPermissionState,
   getCurrentLocation,
@@ -57,7 +61,9 @@ export default function Catalog() {
   function openThanks(restaurant, items = []) {
     trackRestaurantEvent(restaurant.id, "whatsapp_click");
     if (items.length > 0) {
-      trackRestaurantEvent(restaurant.id, "order_intent", items);
+      // The order is saved for the restaurant Pedidos inbox and
+      // Django records the Panel statistics for it.
+      createRestaurantOrder(restaurant.id, items);
     }
     setThanksName(restaurant.name);
     setShowThanks(true);

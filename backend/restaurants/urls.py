@@ -12,6 +12,9 @@ from .views import (
     MyRestaurantPhotoDeleteView,
     MyRestaurantPhotoCoverView,
     MyMenuItemPhotoView,
+    CreateRestaurantOrderView,
+    MyRestaurantOrdersView,
+    MyRestaurantOrderDetailView,
 )
 
 # URL patterns for the restaurants API.
@@ -32,8 +35,14 @@ urlpatterns = [
     path('my/menu/<int:pk>/photo/', MyMenuItemPhotoView.as_view(), name='my-menu-photo'),
     # Private Panel stats: GET /api/restaurants/my/stats/
     path('my/stats/', MyRestaurantStatsView.as_view(), name='my-stats'),
+    # Private order inbox: GET /api/restaurants/my/orders/
+    path('my/orders/', MyRestaurantOrdersView.as_view(), name='my-orders'),
+    # Private order status: PATCH /api/restaurants/my/orders/1/
+    path('my/orders/<int:pk>/', MyRestaurantOrderDetailView.as_view(), name='my-order-detail'),
     # Public anonymous events: POST /api/restaurants/1/events/
     path('<int:pk>/events/', TrackRestaurantEventView.as_view(), name='restaurant-events'),
+    # Public order: POST /api/restaurants/1/orders/
+    path('<int:pk>/orders/', CreateRestaurantOrderView.as_view(), name='restaurant-orders'),
     path('<int:pk>/', RestaurantDetailView.as_view(), name='restaurant-detail'),
     # Private photos: POST /api/restaurants/my/photos/
     path('my/photos/', MyRestaurantPhotoUploadView.as_view(), name='my-photo-upload'),
