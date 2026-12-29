@@ -36,3 +36,15 @@ export function trackRestaurantEvent(restaurantId, type, items = []) {
     keepalive: true,
   }).catch(() => {});
 }
+
+
+ // Creates the real order in Django right before WhatsApp opens.
+// Fire-and-forget with keepalive so the WhatsApp link is never blocked.
+export function createRestaurantOrder(restaurantId, items) {
+  fetch(`${API_URL}/restaurants/${restaurantId}/orders/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source: 'web', items }),
+    keepalive: true,
+  }).catch(() => {});
+}

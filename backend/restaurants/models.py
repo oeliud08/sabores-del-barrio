@@ -116,3 +116,64 @@ class RestaurantPhoto(models.Model):
 
     def __str__(self):
         return f'{self.restaurant.name} photo {self.position}'
+
+
+class Order(models.Model):
+    # A real order armed in Sabores and also sent to the restaurant
+    # through WhatsApp. The restaurant manages it from Pedidos.
+    class Status(models.TextChoices):
+        NEW = 'new', 'Nuevo'
+        PREPARING = 'preparing', 'Preparando'
+        READY = 'ready', 'Listo'
+        DELIVERED = 'delivered', 'Entregado'
+        CANCELLED = 'cancelled', 'Cancelado'
+
+    class Source(models.TextChoices):
+        ANDROID = 'android', 'Android'
+        WEB = 'web', 'Web'
+
+    restaurant = models.ForeignKey(
+        Restaurant, on_delete=models.CASCADE, related_name='orders'
+    )
+    customer_name = models.CharField(max_length=120, blank=True)
+    note = models.TextField(blank=True)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.NEW, db_index=True
+    )
+    source = models.CharField(
+        max_length=20, choices=Source.choices, default=Source.WEB
+    )
+    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        indexes = [
+            models.Index(fields=['restaurant', 'status', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f'Pedido #{self.pk} · {self.restaurant.name}'
+
+
+class OrderItem(models.Model):
+    # Snapshot of one dish at order time. Name and price are copied so
+    # later menu edits do not rewrite an old order.
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name='items'
+    )
+    menu_item = models.ForeignKey(
+        MenuItem, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='order_items',
+    )
+    name = models.CharField(max_length=100)
+    unit_price = models.DecimalField(max_digits=7, decimal_places=2)
+    quantity = models.PositiveSmallIntegerField()
+
+    @property
+    def line_total(self):
+        return self.unit_price * self.quantity
+
+    def __str__(self):
+        return f'{self.quantity} x {self.name}'

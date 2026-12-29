@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Restaurant, MenuItem, RestaurantPhoto
+from .models import Restaurant, MenuItem, RestaurantPhoto, Order, OrderItem
 
 
 # Converts a MenuItem model into JSON for React.
@@ -87,3 +87,31 @@ class RestaurantSerializer(serializers.ModelSerializer):
             'menu_items',
         ]
         read_only_fields = ['owner', 'created_at']
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    line_total = serializers.DecimalField(
+        max_digits=10, decimal_places=2, read_only=True
+    )
+
+    class Meta:
+        model = OrderItem
+        fields = [
+            'id', 'menu_item', 'name', 'unit_price', 'quantity', 'line_total',
+        ]
+        read_only_fields = fields
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+    status_label = serializers.CharField(
+        source='get_status_display', read_only=True
+    )
+
+    class Meta:
+        model = Order
+        fields = [
+            'id', 'restaurant', 'customer_name', 'note', 'status',
+            'status_label', 'source', 'total', 'items',
+            'created_at', 'updated_at',
+        ]
+        read_only_fields = fields
