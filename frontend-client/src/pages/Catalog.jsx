@@ -183,9 +183,21 @@ export default function Catalog() {
     return ["Todos", ...list];
   }, [restaurants]);
 
+  // Businesses a client can actually see before search/category filters:
+  // open and inside the catalog radius. Restaurants without coordinates
+  // keep the existing visible behavior because distance is unknown.
+  const nearbyOpen = useMemo(() => {
+    return withDistance.filter((restaurant) => {
+      if (!restaurant.is_open) return false;
+      if (restaurant.distance !== null && restaurant.distance > MAX_DISTANCE_KM)
+        return false;
+      return true;
+    });
+  }, [withDistance]);
+
   const filtered = useMemo(() => {
     const text = search.toLowerCase();
-    return withDistance.filter((restaurant) => {
+    return nearbyOpen.filter((restaurant) => {
       const haystack = [
         restaurant.name,
         restaurant.category,
@@ -198,14 +210,9 @@ export default function Catalog() {
       if (category !== "Todos" && restaurant.category !== category) {
         return false;
       }
-      // A closed store is hidden from clients. When its owner opens it,
-      // the next refetch shows its card again.
-      if (!restaurant.is_open) return false;
-      if (restaurant.distance !== null && restaurant.distance > MAX_DISTANCE_KM)
-        return false;
       return true;
     });
-  }, [withDistance, search, category]);
+  }, [nearbyOpen, search, category]);
 
   // Closest first. Restaurants without a distance (no saved coordinates
   // or no client location yet) go last.
@@ -217,11 +224,22 @@ export default function Catalog() {
     });
   }, [filtered]);
 
+  const hasActiveFilter = search.trim() !== "" || category !== "Todos";
+  const nearbyLabel =
+    nearbyOpen.length === 1
+      ? "1 negocio abierto cerca de ti"
+      : `${nearbyOpen.length} negocios abiertos cerca de ti`;
+  const sectionCountLabel = hasActiveFilter
+    ? `${sorted.length} de ${nearbyOpen.length} ${
+        nearbyOpen.length === 1 ? "negocio" : "negocios"
+      } cerca`
+    : nearbyLabel;
+
 
   return (
     <div>
       <Header
-        count={restaurants.length}
+        count={nearbyOpen.length}
         search={search}
         onSearchChange={setSearch}
         locationLabel={locationLabel}
@@ -242,9 +260,7 @@ export default function Catalog() {
               directo.
             </p>
           </div>
-          <span className="count">
-            {sorted.length} de {restaurants.length} negocios
-          </span>
+          <span className="count">{sectionCountLabel}</span>
         </div>
 
         {loading ? (

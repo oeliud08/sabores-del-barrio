@@ -54,7 +54,8 @@ export default function Header({
           <div className="hero-actions">
             {/* Active locales count: kept for desktop; hidden on mobile for now. */}
             <span className="locales-pill">
-              <strong>{count}</strong> locales
+              <strong>{count}</strong>{" "}
+              {count === 1 ? "local abierto cerca" : "locales abiertos cerca"}
             </span>
             <a className="btn-join"   href={import.meta.env.VITE_RESTAURANTE_URL || "http://localhost:5174/"}>
               Sumar mi negocio
