@@ -5,6 +5,7 @@ from .views import (
     MyRestaurantView,
     MyRestaurantCreateView,
     MyMenuItemListView,
+    MyMenuImportView,
     MyMenuItemDetailView,
     TrackRestaurantEventView,
     MyRestaurantStatsView,
@@ -28,6 +29,7 @@ urlpatterns = [
     path('my/', MyRestaurantView.as_view(), name='my-restaurant'),
     # Private menu: GET / POST /api/restaurants/my/menu/
     path('my/menu/', MyMenuItemListView.as_view(), name='my-menu'),
+    path('my/menu/import/', MyMenuImportView.as_view(), name='my-menu-import'),
     # Public detail: GET /api/restaurants/1/
     # Private menu item: GET / PUT / PATCH / DELETE /api/restaurants/my/menu/1/
     path('my/menu/<int:pk>/', MyMenuItemDetailView.as_view(), name='my-menu-detail'),

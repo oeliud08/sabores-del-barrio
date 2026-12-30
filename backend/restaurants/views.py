@@ -20,6 +20,9 @@ from .serializers import (
     OrderSerializer,
 )
 import math
+import re
+import unicodedata
+from decimal import Decimal, InvalidOperation
 
 #? Public list: any client can see all restaurants.
 #! No login required. Used by the client catalog page.
@@ -144,6 +147,110 @@ class MyMenuItemDetailView(generics.RetrieveUpdateDestroyAPIView):
         except Restaurant.DoesNotExist:
             return MenuItem.objects.none()
         return MenuItem.objects.filter(restaurant=restaurant)
+
+
+class MyMenuImportView(APIView):
+    """Bulk-create owner-confirmed dishes detected from a menu photo.
+
+    The Android app performs OCR on the phone and sends only the dishes the
+    owner reviewed. Existing dishes are never deleted or replaced.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+    MAX_ITEMS = 100
+
+    @staticmethod
+    def _normalized_name(value):
+        text = unicodedata.normalize('NFKD', value)
+        text = ''.join(ch for ch in text if not unicodedata.combining(ch))
+        return re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
+
+    def post(self, request):
+        try:
+            restaurant = Restaurant.objects.get(owner=request.user)
+        except Restaurant.DoesNotExist:
+            raise Http404('Aún no tienes un restaurante dado de alta.')
+
+        items = request.data.get('items')
+        if not isinstance(items, list) or not items:
+            return Response(
+                {'error': 'Envía al menos un platillo para importar.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(items) > self.MAX_ITEMS:
+            return Response(
+                {'error': f'Solo se pueden importar {self.MAX_ITEMS} platillos por vez.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cleaned = []
+        for index, entry in enumerate(items, start=1):
+            if not isinstance(entry, dict):
+                return Response(
+                    {'error': f'El platillo {index} no tiene un formato válido.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            name = re.sub(r'\s+', ' ', str(entry.get('name') or '')).strip()
+            description = re.sub(
+                r'\s+', ' ', str(entry.get('description') or '')
+            ).strip()
+            try:
+                price = Decimal(str(entry.get('price'))).quantize(Decimal('0.01'))
+            except (InvalidOperation, TypeError, ValueError):
+                price = None
+            if len(name) < 2 or len(name) > 100:
+                return Response(
+                    {'error': f'Revisa el nombre del platillo {index}.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if len(description) > MenuItemSerializer.DESCRIPTION_MAX_LENGTH:
+                return Response(
+                    {'error': f'La descripción del platillo {index} es demasiado larga.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if price is None or price <= 0 or price > Decimal('99999.99'):
+                return Response(
+                    {'error': f'Revisa el precio del platillo {index}.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            cleaned.append(
+                {
+                    'name': name,
+                    'description': description,
+                    'price': price,
+                    'is_daily_special': bool(entry.get('is_daily_special')),
+                }
+            )
+
+        existing = {
+            (self._normalized_name(item.name), item.price)
+            for item in restaurant.menu_items.all()
+        }
+        seen = set()
+        to_create = []
+        skipped = []
+        for item in cleaned:
+            key = (self._normalized_name(item['name']), item['price'])
+            if key in existing or key in seen:
+                skipped.append(item['name'])
+                continue
+            seen.add(key)
+            to_create.append(MenuItem(restaurant=restaurant, **item))
+
+        with transaction.atomic():
+            created = MenuItem.objects.bulk_create(to_create)
+
+        return Response(
+            {
+                'created_count': len(created),
+                'skipped_count': len(skipped),
+                'skipped_duplicates': skipped,
+                'items': MenuItemSerializer(
+                    created, many=True, context={'request': request}
+                ).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 # Public event tracking for the owner Panel. The client page posts
 # anonymous events: detail views, WhatsApp clicks and armed orders.

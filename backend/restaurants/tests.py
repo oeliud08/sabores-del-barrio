@@ -86,3 +86,71 @@ class RestaurantOrderTests(TestCase):
             format='json',
         )
         self.assertEqual(response.status_code, 404)
+
+
+class MenuImportTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username='menu-owner')
+        self.restaurant = Restaurant.objects.create(
+            owner=self.owner,
+            name='Pozolería Ejemplo',
+            category='Pozolería',
+            address='Real Castilla',
+            whatsapp='5212220000000',
+            opens_at='09:00',
+            closes_at='18:00',
+            days='Lun, Mar',
+        )
+        MenuItem.objects.create(
+            restaurant=self.restaurant,
+            name='Pozole grande',
+            price=Decimal('95.00'),
+        )
+        self.client = APIClient()
+        token = Token.objects.create(user=self.owner)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+
+    def test_import_creates_reviewed_items_and_skips_duplicates(self):
+        response = self.client.post(
+            '/api/restaurants/my/menu/import/',
+            {
+                'items': [
+                    {'name': 'Pozole grande', 'price': '95.00'},
+                    {
+                        'name': 'Pozole chico',
+                        'description': 'Porción individual',
+                        'price': '70.00',
+                    },
+                    {'name': 'Agua de jamaica', 'price': 30},
+                    {'name': 'Agua de jamaica', 'price': '30.00'},
+                ]
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['created_count'], 2)
+        self.assertEqual(response.data['skipped_count'], 2)
+        self.assertEqual(self.restaurant.menu_items.count(), 3)
+
+    def test_import_rejects_invalid_price_without_creating_anything(self):
+        response = self.client.post(
+            '/api/restaurants/my/menu/import/',
+            {
+                'items': [
+                    {'name': 'Tostada', 'price': '45.00'},
+                    {'name': 'Precio roto', 'price': 'gratis'},
+                ]
+            },
+            format='json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.restaurant.menu_items.count(), 1)
+
+    def test_import_requires_authentication(self):
+        self.client.credentials()
+        response = self.client.post(
+            '/api/restaurants/my/menu/import/',
+            {'items': [{'name': 'Tostada', 'price': '45.00'}]},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 401)
