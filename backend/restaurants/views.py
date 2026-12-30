@@ -569,13 +569,14 @@ class CreateRestaurantOrderView(APIView):
             char for char in str(request.data.get('customer_whatsapp') or '')
             if char.isdigit()
         )
-        if len(customer_whatsapp) == 10:
-            customer_whatsapp = f'52{customer_whatsapp}'
-        if not 11 <= len(customer_whatsapp) <= 15:
+        if len(customer_whatsapp) == 12 and customer_whatsapp.startswith('52'):
+            customer_whatsapp = customer_whatsapp[2:]
+        if len(customer_whatsapp) != 10:
             return Response(
-                {'error': 'Escribe un número de WhatsApp válido.'},
+                {'error': 'Ingresa un número válido de 10 dígitos'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        customer_whatsapp = f'52{customer_whatsapp}'
         fulfillment = request.data.get('fulfillment')
         if fulfillment not in Order.Fulfillment.values:
             fulfillment = Order.Fulfillment.PICKUP
