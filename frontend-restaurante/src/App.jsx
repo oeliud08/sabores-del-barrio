@@ -6,9 +6,17 @@ import { isLoggedIn, verifyEmail } from './services/api';
 export default function App() {
   const [view, setView] = useState(isLoggedIn() ? 'dashboard' : 'login');
   const [notice, setNotice] = useState('');
+  const [resetToken, setResetToken] = useState('');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const reset = params.get('reset_token');
+    if (reset) {
+      window.history.replaceState({}, '', window.location.pathname);
+      setView('login');
+      setResetToken(reset);
+      return;
+    }
     const token = params.get('verify_token');
     if (!token) return;
     // Clean the token out of the address bar right away.
@@ -26,6 +34,8 @@ export default function App() {
   return (
     <Login
       notice={notice}
+      resetToken={resetToken}
+      onResetDone={() => setResetToken('')}
       onSuccess={() => setView('dashboard')}
     />
   );

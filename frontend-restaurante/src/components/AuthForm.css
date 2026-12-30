@@ -98,3 +98,12 @@ form {
   font-weight: 700;
   cursor: pointer;
 }
+.btn-link {
+  align-self: center;
+  margin-top: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}

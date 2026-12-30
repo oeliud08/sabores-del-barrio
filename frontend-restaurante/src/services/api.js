@@ -87,6 +87,24 @@ export async function resendVerification(email) {
   return handleResponse(res);
 }
 
+export async function requestPasswordReset(email) {
+  const res = await fetch(`${API_URL}/accounts/password-reset/request/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  return handleResponse(res);
+}
+
+export async function confirmPasswordReset(token, newPassword) {
+  const res = await fetch(`${API_URL}/accounts/password-reset/confirm/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+  return handleResponse(res);
+}
+
 export function logout() {
   removeToken();
 }
