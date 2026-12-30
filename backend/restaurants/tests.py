@@ -34,12 +34,12 @@ class RestaurantOrderTests(TestCase):
         )
         self.client = APIClient()
 
-    def create_order(self):
+    def create_order(self, customer_whatsapp='222 123 4567'):
         return self.client.post(
             f'/api/restaurants/{self.restaurant.id}/orders/',
             {
                 'customer_name': 'María G.',
-                'customer_whatsapp': '222 123 4567',
+                'customer_whatsapp': customer_whatsapp,
                 'fulfillment': 'delivery',
                 'delivery_address': 'Privada Roble 12',
                 'note': 'Sin cebolla',
@@ -58,6 +58,22 @@ class RestaurantOrderTests(TestCase):
         self.assertEqual(response.data['status'], Order.Status.NEW)
         self.assertEqual(response.data['items'][0]['name'], self.item.name)
         self.assertEqual(response.data['customer_whatsapp'], '522221234567')
+
+    def test_order_accepts_optional_52_country_code(self):
+        response = self.create_order('+52 222-123-4567')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['customer_whatsapp'], '522221234567')
+
+    def test_order_rejects_whatsapp_without_10_national_digits(self):
+        for number in ('222123456', '22212345678', '+5212221234567'):
+            with self.subTest(number=number):
+                response = self.create_order(number)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.data['error'],
+                    'Ingresa un número válido de 10 dígitos',
+                )
+        self.assertEqual(Order.objects.count(), 0)
 
     def test_owner_can_list_and_advance_order(self):
         order_id = self.create_order().data['id']

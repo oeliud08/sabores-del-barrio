@@ -35,7 +35,13 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
     }
   });
   const [guestError, setGuestError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [checkoutStep, setCheckoutStep] = useState("menu");
   const [sendingOrder, setSendingOrder] = useState(false);
+  const guestSectionRef = useRef(null);
+  const nameInputRef = useRef(null);
+  const whatsappInputRef = useRef(null);
+  const addressInputRef = useRef(null);
 
   function updateGuest(field, value) {
     setGuest((prev) => {
@@ -44,6 +50,59 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
       return next;
     });
     setGuestError("");
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
+  // Mexican WhatsApp: exactly 10 national digits, with an optional
+  // 52 country code. Spaces and hyphens are ignored while typing.
+  function normalizeGuestWhatsapp(value) {
+    const raw = String(value || "").trim();
+    if (!/^\+?[\d\s-]+$/.test(raw)) return null;
+    let digits = raw.replace(/\D/g, "");
+    if (digits.length === 12 && digits.startsWith("52")) {
+      digits = digits.slice(2);
+    }
+    return digits.length === 10 ? digits : null;
+  }
+
+  function validateGuest() {
+    const errors = {};
+    if (guest.name.trim().length < 2) {
+      errors.name = "Escribe tu nombre para que el negocio sepa quién pide.";
+    }
+    if (!normalizeGuestWhatsapp(guest.whatsapp)) {
+      errors.whatsapp = "Ingresa un número válido de 10 dígitos";
+    }
+    if (guest.fulfillment === "delivery" && guest.address.trim().length < 5) {
+      errors.address = "Escribe la dirección de entrega.";
+    }
+    return errors;
+  }
+
+  function scrollToGuestForm(errors) {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    guestSectionRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    const target = errors.name
+      ? nameInputRef.current
+      : errors.whatsapp
+        ? whatsappInputRef.current
+        : errors.address
+          ? addressInputRef.current
+          : nameInputRef.current;
+    window.setTimeout(
+      () => target?.focus({ preventScroll: true }),
+      reduceMotion ? 0 : 350,
+    );
   }
   const dishCloseRef = useRef(null);
   const dishTriggerRef = useRef(null);
@@ -76,13 +135,22 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
 
   useEffect(() => {
     setQuantities({}); // resetea cantidades al cambiar de restaurante
+    setCheckoutStep("menu");
+    setFieldErrors({});
+    setGuestError("");
   }, [restaurant?.id]);
 
   const changeQty = (id, delta) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(0, (prev[id] || 0) + delta),
-    }));
+    setQuantities((prev) => {
+      const next = {
+        ...prev,
+        [id]: Math.max(0, (prev[id] || 0) + delta),
+      };
+      if (Object.values(next).every((qty) => qty === 0)) {
+        setCheckoutStep("menu");
+      }
+      return next;
+    });
   };
 
   const menu = restaurant?.menu_items || [];
@@ -146,26 +214,38 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
       return;
     }
 
-    const digits = guest.whatsapp.replace(/\D/g, "");
-    if (guest.name.trim().length < 2) {
-      setGuestError("Escribe tu nombre para que el negocio sepa quién pide.");
+    // Step 1 only reveals the guest form; it never opens WhatsApp.
+    if (checkoutStep === "menu") {
+      const errors = validateGuest();
+      setFieldErrors(errors);
+      setCheckoutStep("guest");
+      scrollToGuestForm(errors);
       return;
     }
-    if (digits.length < 10 || digits.length > 15) {
-      setGuestError("Escribe un número de WhatsApp válido.");
+
+    const errors = validateGuest();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      scrollToGuestForm(errors);
       return;
     }
-    if (guest.fulfillment === "delivery" && guest.address.trim().length < 5) {
-      setGuestError("Escribe la dirección de entrega.");
-      return;
-    }
+
+    const normalizedGuest = {
+      ...guest,
+      name: guest.name.trim(),
+      whatsapp: normalizeGuestWhatsapp(guest.whatsapp),
+      address: guest.address.trim(),
+      note: guest.note.trim(),
+    };
+    setGuest(normalizedGuest);
+    localStorage.setItem("sabores_invitado", JSON.stringify(normalizedGuest));
 
     // Open the tab during the click so browsers do not block WhatsApp
     // while Django saves the order and returns its folio.
     const whatsappWindow = window.open("", "_blank");
     setSendingOrder(true);
     try {
-      const order = await onWhatsApp(restaurant, items, guest);
+      const order = await onWhatsApp(restaurant, items, normalizedGuest);
       const url = `https://wa.me/${restaurant.whatsapp}?text=${encodeURIComponent(
         buildWhatsAppMessage(order?.id),
       )}`;
@@ -174,6 +254,7 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
     } catch (err) {
       whatsappWindow?.close();
       setGuestError(err.message || "No se pudo guardar el pedido.");
+      scrollToGuestForm({});
     } finally {
       setSendingOrder(false);
     }
@@ -356,30 +437,60 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
         </div>
 
         {totalItems > 0 && (
-          <section className="guest-order" aria-label="Datos para tu pedido">
+          <section ref={guestSectionRef} className="guest-order" aria-label="Datos para tu pedido">
             <h3>¿Quién pide?</h3>
             <p>Sin cuenta ni contraseña. Solo para este pedido.</p>
             <div className="guest-grid">
               <label>
                 Tu nombre
                 <input
+                  ref={nameInputRef}
                   value={guest.name}
                   onChange={(event) => updateGuest("name", event.target.value)}
                   placeholder="Ej. Eliud"
                   autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "guest-name-error" : undefined}
                 />
+                {fieldErrors.name && (
+                  <span id="guest-name-error" className="field-error" role="alert">
+                    {fieldErrors.name}
+                  </span>
+                )}
               </label>
               <label>
                 Tu WhatsApp
                 <input
+                  ref={whatsappInputRef}
                   value={guest.whatsapp}
                   onChange={(event) =>
                     updateGuest("whatsapp", event.target.value)
                   }
+                  onBlur={() => {
+                    if (guest.whatsapp && !normalizeGuestWhatsapp(guest.whatsapp)) {
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        whatsapp: "Ingresa un número válido de 10 dígitos",
+                      }));
+                    }
+                  }}
                   placeholder="222 123 4567"
                   inputMode="tel"
                   autoComplete="tel"
+                  aria-invalid={Boolean(fieldErrors.whatsapp)}
+                  aria-describedby={
+                    fieldErrors.whatsapp ? "guest-whatsapp-error" : undefined
+                  }
                 />
+                {fieldErrors.whatsapp && (
+                  <span
+                    id="guest-whatsapp-error"
+                    className="field-error"
+                    role="alert"
+                  >
+                    {fieldErrors.whatsapp}
+                  </span>
+                )}
               </label>
             </div>
             <div className="guest-fulfillment" role="group" aria-label="Entrega">
@@ -402,13 +513,23 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
               <label className="guest-wide">
                 Dirección de entrega
                 <input
+                  ref={addressInputRef}
                   value={guest.address}
                   onChange={(event) =>
                     updateGuest("address", event.target.value)
                   }
                   placeholder="Calle, número y referencia"
                   autoComplete="street-address"
+                  aria-invalid={Boolean(fieldErrors.address)}
+                  aria-describedby={
+                    fieldErrors.address ? "guest-address-error" : undefined
+                  }
                 />
+                {fieldErrors.address && (
+                  <span id="guest-address-error" className="field-error" role="alert">
+                    {fieldErrors.address}
+                  </span>
+                )}
               </label>
             )}
             <label className="guest-wide">
@@ -430,8 +551,18 @@ export default function RestaurantDetail({ restaurant, onClose, onWhatsApp }) {
             onClick={submitOrder}
             disabled={sendingOrder}
           >
-            <i className="bi bi-whatsapp"></i>{" "}
-            {sendingOrder ? "Guardando pedido…" : "Hacer pedido por WhatsApp"}
+            {totalItems > 0 && checkoutStep === "menu" ? (
+              <>
+                <i className="bi bi-check-lg"></i> Listo para pedir
+              </>
+            ) : (
+              <>
+                <i className="bi bi-whatsapp"></i>{" "}
+                {sendingOrder
+                  ? "Guardando pedido…"
+                  : "Hacer pedido por WhatsApp"}
+              </>
+            )}
           </button>
           <small>
             El pedido y el pago se arreglan directo con {restaurant.name}.
