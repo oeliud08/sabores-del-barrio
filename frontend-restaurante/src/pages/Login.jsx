@@ -6,9 +6,10 @@
 import { useState } from 'react';
 import LoginForm from '../components/LoginForm';
 import RegisterForm from '../components/RegisterForm';
+import { PasswordResetConfirmForm } from '../components/PasswordResetForms';
 import './Login.css';
 
-export default function Login({ onSuccess, notice }) {
+export default function Login({ onSuccess, notice, resetToken, onResetDone }) {
   // Modal state: true = register window is open.
   const [showRegister, setShowRegister] = useState(false);
 
@@ -35,10 +36,18 @@ export default function Login({ onSuccess, notice }) {
       </section>
       <div className="login-side">
         <div className="login-card">
-          <h2>Entrar a mi negocio</h2>
-          <p className="sub">Usa el correo y la contraseña que te dimos al registrar tu restaurante.</p>
+          <h2>{resetToken ? 'Crear nueva contraseña' : 'Entrar a mi negocio'}</h2>
+          <p className="sub">
+            {resetToken
+              ? 'Escribe una contraseña nueva para tu cuenta de restaurante.'
+              : 'Usa el correo y la contraseña que te dimos al registrar tu restaurante.'}
+          </p>
           {notice && <p className="form-success show">{notice}</p>}
-          <LoginForm onSuccess={onSuccess} />
+          {resetToken ? (
+            <PasswordResetConfirmForm token={resetToken} onDone={onResetDone} />
+          ) : (
+            <LoginForm onSuccess={onSuccess} />
+          )}
           <div className="register-callout">
             <p><b>¿Tu restaurante aún no tiene cuenta?</b><br />Regístralo para aparecer en el catálogo de la colonia.</p>
             <button type="button" className="btn btn-outline-accent" onClick={() => setShowRegister(true)}>

@@ -6,13 +6,15 @@ from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .emails import send_verification_email
+from .emails import send_password_reset_email, send_verification_email
 import hashlib
 from .serializers import RegisterSerializer
 from django.utils import timezone
 from .emails import send_verification_email
-from .models import EmailVerificationToken
+from .models import EmailVerificationToken, PasswordResetToken
 from rest_framework.throttling import AnonRateThrottle
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 class LoginThrottle(AnonRateThrottle):
     scope = 'auth_login'
@@ -28,6 +30,14 @@ class ResendThrottle(AnonRateThrottle):
 
 class VerifyThrottle(AnonRateThrottle):
     scope = 'auth_verify'
+
+
+class PasswordResetRequestThrottle(AnonRateThrottle):
+    scope = 'auth_password_reset_request'
+
+
+class PasswordResetConfirmThrottle(AnonRateThrottle):
+    scope = 'auth_password_reset_confirm'
     
 class RegisterView(APIView):
     throttle_classes = [RegisterThrottle]
@@ -136,3 +146,65 @@ class ResendVerificationView(APIView):
             }
         )
         
+
+
+class PasswordResetRequestView(APIView):
+    throttle_classes = [PasswordResetRequestThrottle]
+
+    def post(self, request):
+        email = (request.data.get('email') or '').strip().lower()
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+        if user is not None:
+            try:
+                send_password_reset_email(user)
+            except Exception:
+                pass
+        # Generic response: do not reveal whether the email is registered.
+        return Response(
+            {
+                'message': (
+                    'Si el correo está registrado, te enviamos un enlace '
+                    'para crear una nueva contraseña.'
+                )
+            }
+        )
+
+
+class PasswordResetConfirmView(APIView):
+    throttle_classes = [PasswordResetConfirmThrottle]
+
+    def post(self, request):
+        raw_token = request.data.get('token') or ''
+        new_password = request.data.get('new_password') or ''
+        token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
+        try:
+            reset = PasswordResetToken.objects.select_related('user').get(
+                token_hash=token_hash
+            )
+        except PasswordResetToken.DoesNotExist:
+            return Response(
+                {'error': 'El enlace no es válido o ya venció. Pide uno nuevo.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not reset.is_valid():
+            return Response(
+                {'error': 'El enlace no es válido o ya venció. Pide uno nuevo.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            validate_password(new_password, user=reset.user)
+        except ValidationError as exc:
+            return Response(
+                {'error': ' '.join(exc.messages)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user = reset.user
+        user.set_password(new_password)
+        user.save(update_fields=['password'])
+        reset.used_at = timezone.now()
+        reset.save(update_fields=['used_at'])
+        # Close existing API sessions after a password reset.
+        Token.objects.filter(user=user).delete()
+        return Response(
+            {'message': 'Contraseña actualizada. Ya puedes iniciar sesión.'}
+        )

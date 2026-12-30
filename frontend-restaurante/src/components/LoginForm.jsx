@@ -2,6 +2,7 @@
 // Calls login() from services/api.js; the token is saved there.
 import { useState } from "react";
 import { login, resendVerification } from "../services/api";
+import { PasswordResetRequestForm } from "./PasswordResetForms";
 import "./AuthForm.css";
 
 export default function LoginForm({ onSuccess }) {
@@ -11,6 +12,7 @@ export default function LoginForm({ onSuccess }) {
   const [loading, setLoading] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
   const [notice, setNotice] = useState("");
+  const [showReset, setShowReset] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -36,6 +38,15 @@ export default function LoginForm({ onSuccess }) {
       setError(err.message);
     }
   }
+  if (showReset) {
+    return (
+      <PasswordResetRequestForm
+        initialEmail={email}
+        onBack={() => setShowReset(false)}
+      />
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit}>
       <div className="field">
@@ -72,6 +83,13 @@ export default function LoginForm({ onSuccess }) {
           confirmación
         </button>
       )}
+      <button
+        type="button"
+        className="btn-link"
+        onClick={() => setShowReset(true)}
+      >
+        ¿Olvidaste tu contraseña?
+      </button>
       <button type="submit" className="btn btn-accent" disabled={loading}>
         {loading ? " Entrando..." : " Entrar a mi panel"}
       </button>

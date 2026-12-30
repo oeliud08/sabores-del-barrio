@@ -183,6 +183,8 @@ REST_FRAMEWORK = {
         'auth_register': '5/hour',
         'auth_resend': '3/hour',
         'auth_verify': '10/min',
+        'auth_password_reset_request': '3/hour',
+        'auth_password_reset_confirm': '10/min',
     },
 }
 
