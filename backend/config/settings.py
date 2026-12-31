@@ -198,3 +198,8 @@ FRONTEND_RESTAURANTE_URL = os.environ.get(
 DEFAULT_FROM_EMAIL = os.environ.get(
     'DEFAULT_FROM_EMAIL', 'Sabores del Barrio <no-reply@localhost>'
 )
+
+# Firebase Cloud Messaging for Sabores Negocios order notifications.
+# The service-account JSON stays outside git, normally only on PythonAnywhere.
+FIREBASE_CREDENTIALS_PATH = os.environ.get('FIREBASE_CREDENTIALS_PATH', '')
+FIREBASE_PROJECT_ID = os.environ.get('FIREBASE_PROJECT_ID', '')

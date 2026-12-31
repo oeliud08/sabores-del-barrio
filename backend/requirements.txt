@@ -2,3 +2,4 @@ Django==6.1.4
 django-cors-headers==4.9.0
 djangorestframework==3.18.3
 Pillow==11.3.0
+firebase-admin==7.8.0

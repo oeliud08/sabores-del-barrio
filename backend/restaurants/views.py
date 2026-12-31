@@ -21,6 +21,7 @@ from .models import (
     OrderItem,
     OwnerDeviceToken,
 )
+from .notifications import send_new_order_notification
 from .serializers import (
     RestaurantSerializer,
     MenuItemSerializer,
@@ -638,6 +639,9 @@ class CreateRestaurantOrderView(APIView):
                 )
                 for item_id, quantity in quantities.items()
             ])
+            transaction.on_commit(
+                lambda order_id=order.id: send_new_order_notification(order_id)
+            )
 
         order = Order.objects.prefetch_related('items').get(pk=order.pk)
         return Response(

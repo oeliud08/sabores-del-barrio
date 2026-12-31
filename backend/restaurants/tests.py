@@ -1,4 +1,6 @@
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase
@@ -58,6 +60,14 @@ class RestaurantOrderTests(TestCase):
         self.assertEqual(response.data['status'], Order.Status.NEW)
         self.assertEqual(response.data['items'][0]['name'], self.item.name)
         self.assertEqual(response.data['customer_whatsapp'], '522221234567')
+
+    @patch('restaurants.views.send_new_order_notification')
+    def test_order_sends_push_after_commit(self, send_push):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.create_order()
+
+        self.assertEqual(response.status_code, 201)
+        send_push.assert_called_once_with(response.data['id'])
 
     def test_order_accepts_optional_52_country_code(self):
         response = self.create_order('+52 222-123-4567')
@@ -226,3 +236,76 @@ class OwnerDeviceTokenTests(TestCase):
 
         self.assertEqual(response.status_code, 401)
         self.assertEqual(OwnerDeviceToken.objects.count(), 0)
+
+
+class NewOrderPushTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username='push-owner')
+        self.restaurant = Restaurant.objects.create(
+            owner=self.owner,
+            name='Push Cocina',
+            category='Fondita',
+            address='Real Castilla',
+            whatsapp='5212220000000',
+            opens_at='09:00',
+            closes_at='18:00',
+            days='Lun, Mar',
+            is_open=True,
+        )
+        self.order = Order.objects.create(
+            restaurant=self.restaurant,
+            customer_name='María G.',
+            customer_whatsapp='522221234567',
+            fulfillment=Order.Fulfillment.DELIVERY,
+            total=Decimal('245.00'),
+        )
+        self.device = OwnerDeviceToken.objects.create(
+            user=self.owner,
+            token='fcm-token-de-prueba-con-longitud-suficiente',
+        )
+
+    def test_unregistered_phone_is_deactivated(self):
+        from .notifications import send_new_order_notification
+
+        class UnregisteredError(Exception):
+            pass
+
+        class SenderIdMismatchError(Exception):
+            pass
+
+        captured = {}
+
+        def fake_send(message, app=None):
+            captured['message'] = message
+            return SimpleNamespace(
+                responses=[SimpleNamespace(exception=UnregisteredError())],
+                success_count=0,
+                failure_count=1,
+            )
+
+        fake_messaging = SimpleNamespace(
+            MulticastMessage=lambda **kwargs: SimpleNamespace(**kwargs),
+            AndroidConfig=lambda **kwargs: SimpleNamespace(**kwargs),
+            send_each_for_multicast=fake_send,
+            UnregisteredError=UnregisteredError,
+            SenderIdMismatchError=SenderIdMismatchError,
+        )
+        fake_firebase_admin = SimpleNamespace(messaging=fake_messaging)
+
+        with patch.dict('sys.modules', {'firebase_admin': fake_firebase_admin}):
+            with patch(
+                'restaurants.notifications._get_firebase_app',
+                return_value=object(),
+            ):
+                sent = send_new_order_notification(self.order.id)
+
+        self.assertEqual(sent, 0)
+        self.device.refresh_from_db()
+        self.assertFalse(self.device.is_active)
+        self.assertEqual(captured['message'].data['type'], 'new_order')
+        self.assertEqual(captured['message'].data['total'], '$245.00')
+        self.assertEqual(
+            captured['message'].data['fulfillment'],
+            'Entrega a domicilio',
+        )
+        self.assertEqual(captured['message'].android.priority, 'high')
