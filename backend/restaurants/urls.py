@@ -16,6 +16,7 @@ from .views import (
     CreateRestaurantOrderView,
     MyRestaurantOrdersView,
     MyRestaurantOrderDetailView,
+    MyDeviceTokenView,
 )
 
 # URL patterns for the restaurants API.
@@ -41,6 +42,8 @@ urlpatterns = [
     path('my/orders/', MyRestaurantOrdersView.as_view(), name='my-orders'),
     # Private order status: PATCH /api/restaurants/my/orders/1/
     path('my/orders/<int:pk>/', MyRestaurantOrderDetailView.as_view(), name='my-order-detail'),
+    # Private FCM token: POST/DELETE /api/restaurants/my/device-token/
+    path('my/device-token/', MyDeviceTokenView.as_view(), name='my-device-token'),
     # Public anonymous events: POST /api/restaurants/1/events/
     path('<int:pk>/events/', TrackRestaurantEventView.as_view(), name='restaurant-events'),
     # Public order: POST /api/restaurants/1/orders/
@@ -52,4 +55,5 @@ urlpatterns = [
     path('my/photos/<int:pk>/', MyRestaurantPhotoDeleteView.as_view(), name='my-photo-delete'),
     # Private cover selection: POST /api/restaurants/my/photos/1/cover/
     path('my/photos/<int:pk>/cover/', MyRestaurantPhotoCoverView.as_view(), name='my-photo-cover'),
+    
 ]

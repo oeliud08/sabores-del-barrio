@@ -12,7 +12,15 @@ from datetime import timedelta
 from io import BytesIO
 from django.core.files.base import ContentFile
 from PIL import Image
-from .models import Restaurant, MenuItem, RestaurantEvent, RestaurantPhoto, Order, OrderItem
+from .models import (
+    Restaurant,
+    MenuItem,
+    RestaurantEvent,
+    RestaurantPhoto,
+    Order,
+    OrderItem,
+    OwnerDeviceToken,
+)
 from .serializers import (
     RestaurantSerializer,
     MenuItemSerializer,
@@ -688,3 +696,65 @@ class MyRestaurantOrderDetailView(APIView):
         order.status = new_status
         order.save(update_fields=['status', 'updated_at'])
         return Response(OrderSerializer(order).data)
+
+# Private FCM token registration for the owner's Android phones.
+# POST registers/reactivates this phone; DELETE deactivates it on logout.
+class MyDeviceTokenView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @staticmethod
+    def _clean_token(request):
+        token = str(request.data.get('token') or '').strip()
+        if len(token) < 20 or len(token) > 255 or any(
+            char.isspace() for char in token
+        ):
+            return None
+        return token
+
+    def post(self, request):
+        token = self._clean_token(request)
+        platform = request.data.get('platform', OwnerDeviceToken.Platform.ANDROID)
+
+        if token is None:
+            return Response(
+                {'error': 'Token de dispositivo no válido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if platform not in OwnerDeviceToken.Platform.values:
+            return Response(
+                {'error': 'Plataforma no válida.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # If this phone later signs in with another owner, move the token
+        # to that owner instead of sending the previous owner's orders here.
+        device, created = OwnerDeviceToken.objects.update_or_create(
+            token=token,
+            defaults={
+                'user': request.user,
+                'platform': platform,
+                'is_active': True,
+            },
+        )
+        return Response(
+            {
+                'registered': True,
+                'platform': device.platform,
+                'is_active': device.is_active,
+            },
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+    def delete(self, request):
+        token = self._clean_token(request)
+        if token is None:
+            return Response(
+                {'error': 'Token de dispositivo no válido.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        OwnerDeviceToken.objects.filter(
+            user=request.user,
+            token=token,
+        ).update(is_active=False)
+        return Response(status=status.HTTP_204_NO_CONTENT)

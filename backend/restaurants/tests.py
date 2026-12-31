@@ -5,7 +5,7 @@ from django.test import TestCase
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from .models import MenuItem, Order, Restaurant
+from .models import MenuItem, Order, OwnerDeviceToken, Restaurant
 
 
 class RestaurantOrderTests(TestCase):
@@ -170,3 +170,59 @@ class MenuImportTests(TestCase):
             format='json',
         )
         self.assertEqual(response.status_code, 401)
+
+class OwnerDeviceTokenTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username='device-owner')
+        self.other = User.objects.create_user(username='device-other')
+        self.client = APIClient()
+        token = Token.objects.create(user=self.owner)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+        self.device_token = 'fcm-token-de-prueba-con-longitud-suficiente'
+
+    def register(self):
+        return self.client.post(
+            '/api/restaurants/my/device-token/',
+            {'token': self.device_token, 'platform': 'android'},
+            format='json',
+        )
+
+    def test_owner_registers_phone_once(self):
+        first = self.register()
+        second = self.register()
+
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(OwnerDeviceToken.objects.count(), 1)
+        self.assertTrue(OwnerDeviceToken.objects.get().is_active)
+
+    def test_same_phone_moves_to_new_owner(self):
+        self.register()
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f'Token {Token.objects.create(user=self.other).key}'
+        )
+
+        response = self.register()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(OwnerDeviceToken.objects.get().user, self.other)
+
+    def test_logout_deactivates_only_own_phone(self):
+        self.register()
+
+        response = self.client.delete(
+            '/api/restaurants/my/device-token/',
+            {'token': self.device_token},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(OwnerDeviceToken.objects.get().is_active)
+
+    def test_device_token_requires_authentication(self):
+        self.client.credentials()
+
+        response = self.register()
+
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(OwnerDeviceToken.objects.count(), 0)
